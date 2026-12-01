@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arkham Sfiga Counter — Style preview</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+
+:root {
+  /* Night (background) */
+  --night-0: #070b0f;
+  --night-1: #0e161d;
+  --night-2: #16222b;
+  /* UI colors: white + amber only */
+  --white:   #FAFAFA;
+  --yellow:  #FFBF00;
+  --yellow-dim: #FFBF0055;
+  --muted:   #9aa3a8;
+  --line:    #ffffff1f;
+  /* Token colors (from the physical tokens) */
+  --tentacle: #8E1C21;
+  --elder:    #548B97;
+
+  --font-title: "Arkhamic", "Alegreya SC", serif;
+  --font-body:  "Alegreya", Georgia, serif;
+  --font-num:   "Teutonic", "Alegreya", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--night-0); color: var(--white); font-family: var(--font-body);
+  font-size: clamp(16px, 4.2vw, 18px); line-height: 1.45; min-height: 100vh; }
+
+/* ---------- Background ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 70% 30%, #1b2a33 0%, transparent 60%),
+    radial-gradient(90% 50% at 20% 0%, #121d25 0%, transparent 70%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-0) 75%); }
+.backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+main { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+h1, h2, h3 { font-family: var(--font-title); font-weight: normal; margin: 0; color: var(--white); }
+h1 { font-size: clamp(34px, 9vw, 56px); text-align: center; }
+h2 { font-size: clamp(26px, 6vw, 34px); margin-bottom: 14px; }
+.lede { text-align: center; color: var(--muted); font-style: italic; margin: 6px 0 0; }
+section { margin-top: 48px; }
+.divider { display: block; width: min(420px, 90%); height: 28px; margin: 18px auto 0; color: var(--yellow); }
+
+/* ---------- Tokens ---------- */
+.token { display: inline-block; width: var(--s, 72px); height: var(--s, 72px); border-radius: 50%; filter: drop-shadow(0 3px 4px #000a); }
+.tokens-row { display: flex; gap: 28px; flex-wrap: wrap; align-items: end; justify-content: center; }
+.tokens-row figure { margin: 0; text-align: center; }
+.tokens-row figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+/* ---------- Mock token screen ---------- */
+.phone { width: 380px; max-width: 100%; margin: 0 auto; border-radius: 28px; overflow: hidden;
+  border: 1px solid var(--line); box-shadow: 0 20px 60px #000c; }
+.phone .inner { padding: 14px 16px 0; background: linear-gradient(#0a1116e6, #070b0fe6); height: 760px; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; justify-content: space-between; color: var(--white); }
+.topbar button { background: none; border: 0; color: inherit; font-size: 24px; padding: 6px; cursor: pointer; }
+.topbar .where { font-size: 14px; color: var(--muted); font-variant: small-caps; letter-spacing: .06em; }
+
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.total { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px 10px; background: #0e161dcc; }
+.total h4 { margin: 0 0 4px; font-weight: 500; font-size: 13px; color: var(--muted); font-variant: small-caps; letter-spacing: .06em; }
+.total .mini { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.total .mini span { display: inline-flex; align-items: center; gap: 4px; }
+.total .mini .token { --s: 18px; filter: none; }
+.total .split { margin-top: 8px; height: 3px; }
+
+/* Stacked bar: one bar, a colored segment per token type */
+.split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #ffffff14; gap: 2px; }
+.split i { display: block; height: 100%; transition: flex-grow .2s ease; }
+.split .e { background: var(--elder); } .split .t { background: var(--tentacle); } .split .o { background: var(--white); }
+
+.player-name { text-align: center; font-family: var(--font-title); font-size: 38px; color: var(--white); margin: 34px 0 6px; }
+.player-bar { display: flex; align-items: center; gap: 10px; width: 78%; margin: 0 auto; }
+.player-bar .split { flex: 1; }
+.player-bar .count { color: var(--muted); font-size: 15px; }
+
+.counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 22px; }
+.counter { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.counter .pct { font-family: var(--font-num); font-size: 34px; line-height: 1; }
+.counter .n { font-size: 15px; color: var(--muted); }
+
+/* Physical, slightly 3D tokens: a visible edge below + soft cast shadow + top-left sheen */
+.tap { --edge: #000; position: relative; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer;
+  margin-top: 12px; width: 75px; height: 75px;
+  box-shadow: 0 4px 0 var(--edge), 0 6px 0 #0006, 0 10px 14px #000c;
+  transition: transform .08s ease, box-shadow .08s ease; -webkit-tap-highlight-color: transparent; }
+.tap .token { --s: 75px; filter: none; display: block; }
+.tap::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 26%, #ffffff40 0%, #ffffff10 28%, transparent 52%);
+  box-shadow: inset 0 -3px 5px #0005, inset 0 2px 2px #ffffff30; }
+.tap:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge), 0 2px 0 #0006, 0 4px 6px #000c; }
+.tap.e { --edge: #2B535C; } .tap.t { --edge: #4E0B0F; } .tap.o { --edge: #A39B87; }
+
+/* Secondary button */
+.btn-secondary { align-self: center; margin-top: 36px; display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--white); border: 1px solid #FAFAFA99; border-radius: 8px;
+  padding: 8px 18px; font-family: var(--font-body); font-size: 16px; cursor: pointer; }
+.btn-secondary:hover { border-color: var(--white); }
+.btn-secondary:active { background: #ffffff10; }
+.btn-secondary svg { width: 18px; height: 18px; }
+
+/* History strip: sits near the bottom, with a safe gap above the tabs */
+/* History strip: newest on the right, grows to the left; scrolls horizontally */
+.history { margin-top: auto; margin-bottom: var(--history-gap, 38px); }
+.history h4 { margin: 0 0 6px; font-weight: 500; font-size: 13px; color: var(--muted); font-variant: small-caps; letter-spacing: .06em; }
+.strip { display: flex; flex-direction: row-reverse; gap: 6px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+.strip div { display: flex; flex-direction: column; align-items: center; flex: none; }
+.strip .token { --s: 30px; filter: none; }
+.strip small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.strip small.me { color: var(--yellow); font-weight: 700; }
+
+/* Tabs: the selected marker sits ABOVE the tab (outside), so the label stays centered */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); margin: 0 -16px; }
+.tabs button { position: relative; display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 8px;
+  background: #0a1015; color: var(--muted); border: 0; font-family: var(--font-title); font-size: 24px; font-weight: 400; line-height: 1; cursor: pointer; }
+.tabs button span { display: block; transform: translateY(var(--title-nudge, 0)); }
+.tabs button[aria-selected="true"] { color: var(--yellow); font-weight: 700; background: #121c23; }
+.tabs button[aria-selected="true"]::before { content: ""; position: absolute; left: 25%; right: 25%; top: -5px; height: 5px; background: var(--yellow); border-radius: 3px 3px 0 0; }
+
+/* ---------- Palette / type ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.sw { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0008; }
+.sw i { display: block; height: 56px; }
+.sw b { display: block; font-weight: 500; padding: 8px 10px 0; font-size: 15px; }
+.sw code { display: block; padding: 0 10px 8px; color: var(--muted); font-size: 13px; }
+.type { display: grid; gap: 16px; }
+.type .row { padding: 16px 18px; border-radius: 10px; background: #0b1218cc; border: 1px solid var(--line); }
+.type small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.t-title { font-family: var(--font-title); font-size: 40px; }
+.t-body  { font-size: 18px; }
+.t-body em { color: var(--yellow); }
+.t-num   { font-family: var(--font-num); font-size: 40px; }
+.credit { color: var(--muted); font-size: 13px; text-align: center; margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<!-- ======================= Token + ornament definitions ======================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- ornamental divider -->
+    <symbol id="orn-divider" viewBox="0 0 420 28">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M10 14 H170"/><path d="M250 14 H410"/>
+        <path d="M170 14 C182 4 192 4 196 12 C199 18 193 21 190 17"/>
+        <path d="M250 14 C238 4 228 4 224 12 C221 18 227 21 230 17"/>
+        <path d="M170 14 C182 24 192 24 196 16"/><path d="M250 14 C238 24 228 24 224 16"/>
+      </g>
+      <rect x="203" y="7" width="14" height="14" transform="rotate(45 210 14)" fill="currentColor"/>
+      <circle cx="10" cy="14" r="2.2" fill="currentColor"/><circle cx="410" cy="14" r="2.2" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ======================= Background ======================= -->
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <filter id="f-clouds" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".0035 .009" numOctaves="5" seed="11"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 .32  0 0 0 0 .45  0 0 0 0 .52  0 0 0 1.1 -.48"/>
+      </filter>
+      <radialGradient id="g-glow" cx="68%" cy="34%" r="30%">
+        <stop offset="0" stop-color="#7fa6b4" stop-opacity=".22"/><stop offset="1" stop-color="#7fa6b4" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="g-ground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#05080b" stop-opacity=".0"/><stop offset=".35" stop-color="#05080b"/>
+      </linearGradient>
+    </defs>
+    <!-- storm clouds -->
+    <rect width="1600" height="1000" filter="url(#f-clouds)" opacity=".55"/>
+    <rect width="1600" height="1000" fill="url(#g-glow)"/>
+    <!-- distant shape in the sky: a single faint, blurred tendril coiling out of the clouds (original, abstract) -->
+    <g opacity=".045" fill="none" stroke="#a9c3cc" stroke-linecap="round" style="filter: blur(2px)">
+      <path d="M1130 300 C1150 380 1100 430 1060 410 C1030 395 1045 360 1070 370" stroke-width="16"/>
+      <path d="M1150 300 C1200 360 1260 360 1270 320 C1278 290 1250 280 1240 300" stroke-width="13"/>
+      <path d="M1140 300 C1140 420 1180 470 1160 540" stroke-width="12"/>
+    </g>
+    <!-- treeline + rooftops silhouette, very low contrast -->
+    <g fill="#060a0d" opacity=".9">
+      <path d="M0 1000 V760
+        l40-90 l12 40 l20-110 l18 80 l14-30 l26 110 l30-40 l22 60
+        l40-150 l14 70 l22-40 l18 90 l20-20 l30 80
+        h60 v-40 l50-40 l50 40 v40 h40 v-60 l40-30 l40 30 v60
+        h30 l10-140 l6-50 l6 50 l10 140 h40 v-50 l60-46 l60 46 v50
+        l40-60 l18 40 l30-160 l20 120 l16-40 l26 90 l30-50 l20 70
+        h80 l30-120 l20 80 l30-60 l24 90 l40-40 l20 50
+        l50-130 l20 90 l30-50 l30 110 l40-30 l40 60 l30-140 l30 120 l30-30 l30 50
+        V1000 Z"/>
+    </g>
+    <rect y="700" width="1600" height="300" fill="url(#g-ground)"/>
+  </svg>
+</div>
+
+<main>
+  <header>
+    <h1>Arkham Sfiga Counter</h1>
+    <p class="lede">Style preview · v0.3 · 1 Dic 2026</p>
+    <svg class="divider"><use href="#orn-divider"/></svg>
+  </header>
+
+  <section>
+    <h2>Schermata token (mock)</h2>
+    <div class="phone">
+      <div class="inner">
+        <div class="topbar">
+          <button aria-label="Indietro">&#8592;</button>
+          <span class="where">Il Ciclo di Dunwich · Scenario 2</span>
+          <button aria-label="Menu">&#9776;</button>
+        </div>
+
+        <div class="totals">
+          <div class="total" data-scope="scenario"></div>
+          <div class="total" data-scope="campaign"></div>
+        </div>
+
+        <div class="player-name" id="pname">René</div>
+        <div class="player-bar"><div class="split" id="pbar"></div><span class="count" id="pcount"></span></div>
+
+        <div class="counters">
+          <div class="counter"><span class="pct" id="pct-e"></span><span class="n" id="n-e"></span>
+            <button class="tap e" data-t="E" aria-label="Aggiungi stella"><svg class="token"><use href="#tok-elder"/></svg></button></div>
+          <div class="counter"><span class="pct" id="pct-t"></span><span class="n" id="n-t"></span>
+            <button class="tap t" data-t="T" aria-label="Aggiungi tentacolo"><svg class="token"><use href="#tok-tentacle"/></svg></button></div>
+          <div class="counter"><span class="pct" id="pct-o"></span><span class="n" id="n-o"></span>
+            <button class="tap o" data-t="O" aria-label="Aggiungi altro"><svg class="token"><use href="#tok-other"/></svg></button></div>
+        </div>
+
+        <button class="btn-secondary" id="undo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          Annulla
+        </button>
+
+        <div class="history">
+          <h4>Sequenza</h4>
+          <div class="strip" id="strip"></div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-p="R"><span>René</span></button>
+          <button role="tab" aria-selected="false" data-p="M"><span>Marco</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Token</h2>
+    <div class="tokens-row">
+      <figure><svg class="token" style="--s:120px"><use href="#tok-elder"/></svg><figcaption>Stella (Elder Sign)</figcaption></figure>
+      <figure><svg class="token" style="--s:120px"><use href="#tok-tentacle"/></svg><figcaption>Tentacolo (Auto-fail)</figcaption></figure>
+      <figure><svg class="token" style="--s:120px"><use href="#tok-other"/></svg><figcaption>Altro</figcaption></figure>
+      <figure><svg class="token" style="--s:48px"><use href="#tok-elder"/></svg> <svg class="token" style="--s:48px"><use href="#tok-tentacle"/></svg> <svg class="token" style="--s:48px"><use href="#tok-other"/></svg><figcaption>48 px</figcaption></figure>
+      <figure><svg class="token" style="--s:24px"><use href="#tok-elder"/></svg> <svg class="token" style="--s:24px"><use href="#tok-tentacle"/></svg> <svg class="token" style="--s:24px"><use href="#tok-other"/></svg><figcaption>24 px</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Font</h2>
+    <div class="type">
+      <div class="row"><small>Titoli e tab — Arkhamic (ArkhamCards), fallback Alegreya SC</small><div class="t-title">Campagna 1 · Marco · Statistiche</div></div>
+      <div class="row"><small>Testo — Alegreya (Google Fonts, OFL)</small><div class="t-body"><em>Uscire dalla partita?</em> Potrai riprenderla da Continua. Annullato: tentacolo di Marco. 0123456789 %</div></div>
+      <div class="row"><small>Numeri — Teutonic (ArkhamCards)</small><div class="t-num">27 · 96 · 14%</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Palette</h2>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <p class="credit">Token e font da ArkhamCards (github.com/zzorba/ArkhamCards). Non affiliato né approvato da Fantasy Flight Games.</p>
+</main>
+
+<script>
+  // Token sprite built by tools/build-tokens.py from the ArkhamCards token paths
+  fetch("../assets/tokens.svg").then(r => r.text()).then(svg => document.body.insertAdjacentHTML("afterbegin", svg));
+
+  // ---- Interactive mock: tap tokens, Annulla, switch tabs ----
+  const NAMES = { R: "René", M: "Marco" };
+  const SYM = { E: "tok-elder", T: "tok-tentacle", O: "tok-other" };
+  // scenario draws, oldest first: [type, player]
+  const draws = "OR OM TR OM ER OM OR OM TM OR OM EM OR OM TR OM OR OM OR OM OR TM OR OR OM OR OM".split(" ").map(s => [s[0], s[1]]);
+  const campaignBefore = { E: 3, T: 11, O: 55 };          // earlier scenarios of the campaign (fake)
+  let current = "R";
+
+  const pct = (n, tot) => tot ? Math.round(n * 100 / tot) : 0;
+  const tally = list => list.reduce((a, [t]) => (a[t]++, a), { E: 0, T: 0, O: 0 });
+  const split = c => ["E","T","O"].map(k => `<i class="${k.toLowerCase()}" style="flex-grow:${c[k]}"></i>`).join("");
+
+  function totalCard(el, label, c) {
+    const tot = c.E + c.T + c.O;
+    el.innerHTML = `<h4>${label} (${tot})</h4><div class="mini">` +
+      ["E","T","O"].map(k => `<span><svg class="token"><use href="#${SYM[k]}"/></svg>${pct(c[k], tot)}%</span>`).join("") +
+      `</div><div class="split">${split(c)}</div>`;
+  }
+
+  function render() {
+    const sc = tally(draws);
+    totalCard(document.querySelector('[data-scope="scenario"]'), "Scenario", sc);
+    totalCard(document.querySelector('[data-scope="campaign"]'), "Campagna",
+      { E: sc.E + campaignBefore.E, T: sc.T + campaignBefore.T, O: sc.O + campaignBefore.O });
+
+    const mine = tally(draws.filter(d => d[1] === current));
+    const tot = mine.E + mine.T + mine.O;
+    document.getElementById("pname").textContent = NAMES[current];
+    document.getElementById("pbar").innerHTML = split(mine);
+    document.getElementById("pcount").textContent = `(${tot})`;
+    for (const k of ["E","T","O"]) {
+      document.getElementById("pct-" + k.toLowerCase()).textContent = pct(mine[k], tot) + "%";
+      document.getElementById("n-" + k.toLowerCase()).textContent = mine[k];
+    }
+    // strip is row-reverse: newest first in the DOM = rightmost on screen
+    document.getElementById("strip").innerHTML = draws.slice().reverse().map(([t, p]) =>
+      `<div><svg class="token"><use href="#${SYM[t]}"/></svg><small class="${p === current ? "me" : ""}">${p}</small></div>`).join("");
+    document.getElementById("strip").scrollLeft = 0;   // 0 = right edge for row-reverse
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === current));
+  }
+
+  document.querySelectorAll(".tap").forEach(b => b.addEventListener("click", () => { draws.push([b.dataset.t, current]); render(); }));
+  document.getElementById("undo").addEventListener("click", () => { draws.pop(); render(); });
+  document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => { current = b.dataset.p; render(); }));
+  render();
+
+  // Palette
+  const vars = ["night-0","night-1","night-2","white","yellow","muted","tentacle","elder"];
+  const cs = getComputedStyle(document.documentElement);
+  const sw = document.getElementById("swatches");
+  vars.forEach(v => {
+    const val = cs.getPropertyValue("--" + v).trim();
+    sw.insertAdjacentHTML("beforeend", `<div class="sw"><i style="background:${val}"></i><b>--${v}</b><code>${val}</code></div>`);
+  });
+</script>
+</body>
+</html>

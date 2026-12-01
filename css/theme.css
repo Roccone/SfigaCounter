@@ -1,0 +1,81 @@
+/* Arkham Sfiga Counter — shared theme (see PLAN.md, section 6) */
+@import url("fonts.css");
+
+:root {
+  /* Night (background) */
+  --night-0: #070b0f;
+  --night-1: #0e161d;
+  --night-2: #16222b;
+  /* UI colours: white + amber only */
+  --white:  #FAFAFA;
+  --yellow: #FFBF00;
+  --muted:  #9aa3a8;
+  --line:   #ffffff1f;
+  /* Token colours (from the physical tokens) */
+  --tentacle: #8E1C21;
+  --elder:    #548B97;
+
+  --font-title: "Arkhamic", Georgia, serif;
+  --font-body:  "Alegreya", Georgia, serif;
+  --font-num:   "Teutonic", "Alegreya", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--night-0);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: clamp(16px, 4.2vw, 18px);
+  line-height: 1.45;
+  min-height: 100vh;
+}
+h1, h2, h3 { font-family: var(--font-title); font-weight: normal; margin: 0; }
+
+/* ---------- Background: dark night scene, barely visible ---------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 70% 30%, #1b2a33 0%, transparent 60%),
+    radial-gradient(90% 50% at 20% 0%, #121d25 0%, transparent 70%),
+    linear-gradient(180deg, var(--night-1) 0%, var(--night-0) 75%);
+}
+.backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- Ornament ---------- */
+.divider { display: block; width: min(420px, 90%); height: 28px; margin: 18px auto 0; color: var(--yellow); }
+
+/* ---------- Tokens (sprite: assets/tokens.svg) ---------- */
+.token { display: inline-block; width: var(--s, 72px); height: var(--s, 72px); border-radius: 50%; }
+
+/* Physical token button: edge underneath, cast shadow, top-left sheen, press-down */
+.tap {
+  --edge: #000; --s: 75px;
+  position: relative; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer;
+  width: var(--s); height: var(--s);
+  box-shadow: 0 4px 0 var(--edge), 0 6px 0 #0006, 0 10px 14px #000c;
+  transition: transform .08s ease, box-shadow .08s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap .token { display: block; }
+.tap::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 26%, #ffffff40 0%, #ffffff10 28%, transparent 52%);
+  box-shadow: inset 0 -3px 5px #0005, inset 0 2px 2px #ffffff30;
+}
+.tap:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge), 0 2px 0 #0006, 0 4px 6px #000c; }
+.tap.e { --edge: #2B535C; }
+.tap.t { --edge: #4E0B0F; }
+.tap.o { --edge: #A39B87; }
+
+/* ---------- Buttons ---------- */
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--white); border: 1px solid #FAFAFA99; border-radius: 8px;
+  padding: 8px 18px; font-family: var(--font-body); font-size: 16px; cursor: pointer; text-decoration: none;
+}
+.btn-secondary:hover { border-color: var(--white); }
+.btn-secondary:active { background: #ffffff10; }
+.btn-secondary svg { width: 18px; height: 18px; }
+
+.credit { color: var(--muted); font-size: 13px; text-align: center; }

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b0f">
+<title>Sfiga Counter</title>
+<link rel="stylesheet" href="css/theme.css">
+<style>
+  main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 28px; padding: 40px 20px; text-align: center; }
+  h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1.05; }
+  .tagline { color: var(--muted); font-style: italic; margin: 6px 0 0; }
+  .row { display: flex; gap: 28px; justify-content: center; }
+  .status { color: var(--yellow); font-variant: small-caps; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="orn-divider" viewBox="0 0 420 28">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M10 14 H170"/><path d="M250 14 H410"/>
+        <path d="M170 14 C182 4 192 4 196 12 C199 18 193 21 190 17"/>
+        <path d="M250 14 C238 4 228 4 224 12 C221 18 227 21 230 17"/>
+        <path d="M170 14 C182 24 192 24 196 16"/><path d="M250 14 C238 24 228 24 224 16"/>
+      </g>
+      <rect x="203" y="7" width="14" height="14" transform="rotate(45 210 14)" fill="currentColor"/>
+      <circle cx="10" cy="14" r="2.2" fill="currentColor"/><circle cx="410" cy="14" r="2.2" fill="currentColor"/>
+    </symbol>
+</defs></svg>
+
+<!-- ======================= Background ======================= -->
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <filter id="f-clouds" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".0035 .009" numOctaves="5" seed="11"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 .32  0 0 0 0 .45  0 0 0 0 .52  0 0 0 1.1 -.48"/>
+      </filter>
+      <radialGradient id="g-glow" cx="68%" cy="34%" r="30%">
+        <stop offset="0" stop-color="#7fa6b4" stop-opacity=".22"/><stop offset="1" stop-color="#7fa6b4" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="g-ground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#05080b" stop-opacity=".0"/><stop offset=".35" stop-color="#05080b"/>
+      </linearGradient>
+    </defs>
+    <!-- storm clouds -->
+    <rect width="1600" height="1000" filter="url(#f-clouds)" opacity=".55"/>
+    <rect width="1600" height="1000" fill="url(#g-glow)"/>
+    <!-- distant shape in the sky: a single faint, blurred tendril coiling out of the clouds (original, abstract) -->
+    <g opacity=".045" fill="none" stroke="#a9c3cc" stroke-linecap="round" style="filter: blur(2px)">
+      <path d="M1130 300 C1150 380 1100 430 1060 410 C1030 395 1045 360 1070 370" stroke-width="16"/>
+      <path d="M1150 300 C1200 360 1260 360 1270 320 C1278 290 1250 280 1240 300" stroke-width="13"/>
+      <path d="M1140 300 C1140 420 1180 470 1160 540" stroke-width="12"/>
+    </g>
+    <!-- treeline + rooftops silhouette, very low contrast -->
+    <g fill="#060a0d" opacity=".9">
+      <path d="M0 1000 V760
+        l40-90 l12 40 l20-110 l18 80 l14-30 l26 110 l30-40 l22 60
+        l40-150 l14 70 l22-40 l18 90 l20-20 l30 80
+        h60 v-40 l50-40 l50 40 v40 h40 v-60 l40-30 l40 30 v60
+        h30 l10-140 l6-50 l6 50 l10 140 h40 v-50 l60-46 l60 46 v50
+        l40-60 l18 40 l30-160 l20 120 l16-40 l26 90 l30-50 l20 70
+        h80 l30-120 l20 80 l30-60 l24 90 l40-40 l20 50
+        l50-130 l20 90 l30-50 l30 110 l40-30 l40 60 l30-140 l30 120 l30-30 l30 50
+        V1000 Z"/>
+    </g>
+    <rect y="700" width="1600" height="300" fill="url(#g-ground)"/>
+  </svg>
+</div>
+
+<main>
+  <header>
+    <h1>Arkham<br>Sfiga Counter</h1>
+    <p class="tagline">Abbiamo davvero sfiga? Contiamo i token e vediamo.</p>
+    <svg class="divider"><use href="#orn-divider"/></svg>
+  </header>
+
+  <div class="row">
+    <button class="tap e" aria-label="Stella"><svg class="token" style="--s:75px"><use href="#tok-elder"/></svg></button>
+    <button class="tap t" aria-label="Tentacolo"><svg class="token" style="--s:75px"><use href="#tok-tentacle"/></svg></button>
+    <button class="tap o" aria-label="Altro"><svg class="token" style="--s:75px"><use href="#tok-other"/></svg></button>
+  </div>
+
+  <p class="status">In costruzione · fase 2: setup</p>
+  <a class="btn-secondary" href="docs/style-preview.html">Style preview</a>
+
+  <p class="credit">Token e font da <a href="https://github.com/zzorba/ArkhamCards" style="color:inherit">ArkhamCards</a>.
+    Non affiliato né approvato da Fantasy Flight Games.</p>
+</main>
+
+<script type="module">
+  import { loadTokens } from "./js/tokens.js";
+  loadTokens();
+</script>
+</body>
+</html>
