@@ -10,13 +10,17 @@ export const MAX_TITLE = 60;
 // go back here): no game is saved before the last step.
 const DRAFT_KEY = "sfiga-counter-draft";
 let draft = null;
-try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY)); } catch { /* start without a draft */ }
+try {
+  draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+  if (draft) draft.standaloneIds ??= [];   // draft kept by an older version
+} catch { /* start without a draft */ }
 function keepDraft() {
   try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* still in memory */ }
 }
 const newDraft = () => ({
   count: 2,
   names: ["René", "Marco", "Giocatore 3", "Giocatore 4", "Giocatore 5", "Giocatore 6"],
+  standaloneIds: [],   // standalones started from this draft, to go back to the latest
 });
 const draftNames = () => draft.names.slice(0, draft.count);
 
@@ -84,10 +88,22 @@ export function type(root) {
     makeButton("btn-primary", "Standalone", e => {
       e.currentTarget.disabled = true;   // double tap
       const game = store.createGame("standalone", store.nextTitle("standalone"), draftNames());
+      draft.standaloneIds.push(game.id);
+      keepDraft();
       go(`token/${game.id}/${game.scenarios[0].id}`);
     }),
   );
   page.append(list);
+
+  // Came back from a standalone with tokens drawn: a link to return to it
+  // (empty ones are already gone, see above)
+  const started = draft.standaloneIds.map(store.findGame).findLast(game => game);
+  if (started) {
+    const link = makeButton("text-link", "Continua", () => go(`token/${started.id}/${started.scenarios[0].id}`));
+    link.ariaLabel = `Continua ${started.title}`;
+    link.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>`);
+    page.append(link);
+  }
 }
 
 export function title(root) {

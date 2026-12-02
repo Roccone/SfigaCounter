@@ -43,13 +43,20 @@ button:disabled { opacity: .4; cursor: default; }
 .tagline { color: var(--muted); font-style: italic; margin: 6px 0 0; }
 
 /* Players */
+/* Three groups: number, names, button (44px apart, with the page gap) */
+.stepper + .list { margin: 24px 0; }
 .stepper { display: flex; align-items: center; gap: 24px; }
 .step { width: 52px; height: 52px; border: 1px solid #FAFAFA99; border-radius: 50%; background: none; color: var(--white); font-size: 28px; line-height: 1; cursor: pointer; }
 .number { min-width: 40px; text-align: center; font: 400 48px/1 var(--font-num); }
-.pill { min-height: 52px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 26px; background: #0e161dcc; }
+.pill { min-height: 52px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: #0e161dcc; }
 .pill .editable-name { width: 100%; min-height: 50px; padding: 4px 20px; line-height: 1.2; text-align: center; }
-.pill input { margin: 4px 12px; border-radius: 20px; text-align: center; }
+.pill input { margin: 4px 12px; text-align: center; }
 .title-input { padding: 12px 14px; font-size: 20px; text-align: center; }
+
+/* Game type: back to the standalone just left, at the bottom of the page */
+.text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: auto; padding: 0 16px;
+  border: 0; background: none; color: var(--white); font: 400 18px/1 var(--font-body); cursor: pointer; }
+.text-link svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Campaign and Continue */
 .heading { width: 100%; font-family: var(--font-title); }

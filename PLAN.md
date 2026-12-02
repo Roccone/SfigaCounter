@@ -26,7 +26,7 @@
 ### MVP (first version)
 1. **Home:** New game, Continue (Export all, Import all from phase 6). The only screen without a back arrow.
 2. **Players** (after New game): number with − / + (min 1, max 6, default 2); scrollable list of name pills below (default "René", "Marco", then "Giocatore 3, 4, 5, 6"); tap a pill to edit (max 40 chars, max 2 lines; pills full width up to 400 px). "Continua" button.
-3. **New game type:** Campaign or Standalone. Standalone goes straight to the token screen.
+3. **New game type:** Campaign or Standalone. Standalone goes straight to the token screen. Coming back from a standalone with tokens drawn, a text button "Continua →" at the bottom returns to it.
 4. **New campaign:** editable title (default "Campagna 1", max 60 chars) and "Crea campagna", which creates "Scenario 1" automatically and opens the token screen.
    - Back without changing the title: nothing is created.
    - Back after changing the title: the campaign is saved with no scenarios and appears in Continue.
@@ -187,3 +187,4 @@ Reference implementation: `docs/style-preview.html` (mock token screen, clickabl
 - 2026-12-02 — Back from a standalone goes to the previous screen (game type or Continue), with or without draws; supersedes "back goes to Home". Gold card style extended to the main actions and the last game. Export/import moved to phase 6, removed from Home until then; phase 5 = installable app; table test = phase 7.
 - 2026-12-02 — Background: forest photo instead of the drawn night scene.
 - 2026-12-02 — Gold cards more vivid (`#FFE08A → #EDB230`); a disabled one is silver (`#6A7177 → #535A60`).
+- 2026-12-02 — Players screen: name buttons with 8 px corners like the other buttons; number, names and "Continua" as three spaced groups. Game type: "Continua →" returns to the standalone just left.
