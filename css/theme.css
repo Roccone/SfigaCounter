@@ -9,8 +9,10 @@
   /* UI colours: white + amber only */
   --white:  #FAFAFA;
   --yellow: #FFBF00;
-  --gold-1: #F3DC9A;   /* gold cards only */
-  --gold-2: #D9B45A;
+  --gold-1: #FFE08A;   /* gold cards only */
+  --gold-2: #EDB230;
+  --silver-1: #6A7177; /* disabled gold cards */
+  --silver-2: #535A60;
   --muted:  #9aa3a8;
   --line:   #ffffff1f;
   /* Token colours (from the physical tokens) */

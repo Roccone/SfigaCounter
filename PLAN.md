@@ -149,7 +149,7 @@ Reference implementation: `docs/style-preview.html` (mock token screen, clickabl
 - Stacked progress bar (star / tentacle / other) for the player and, thinner, in the totals cards.
 - Secondary button: transparent, 1 px light border, 8 px radius, icon + label.
 - Tabs: Arkhamic 24 px, vertically centred in a fixed-height tab; selected = amber + bold, with an amber bar above the tab (outside, half width); unselected = muted, normal weight.
-- Gold card (End scenario, Home "Continua", Players "Continua", "Campagna", "Crea campagna", last game in Continue): background gradient `#F3DC9A → #D9B45A`, night-blue text `#0e161d` in Arkhamic 24 px, double frame (night-blue border, gold outer ring, thin inner line), 8 px radius. The only gold elements: an exception to the white + amber rule.
+- Gold card (End scenario, Home "Continua", Players "Continua", "Campagna", "Crea campagna", last game in Continue): background gradient `#FFE08A → #EDB230`, night-blue text `#0e161d` in Arkhamic 24 px, double frame (night-blue border, gold outer ring, thin inner line), 8 px radius. The only gold elements: an exception to the white + amber rule.
 - Ornaments: amber art nouveau divider, used sparingly.
 
 **General**
@@ -186,3 +186,4 @@ Reference implementation: `docs/style-preview.html` (mock token screen, clickabl
 - 2026-12-02 — Standalone default name "Standalone 1, 2…", editable. Renaming a player applies to the whole game. − removes the last player, + brings them back; a × on each pill only in "Cambia giocatori". Stats switch: one setting for the whole app. Ended scenario: end date stored, "Concluso" in lists, cleared by the next draw.
 - 2026-12-02 — Back from a standalone goes to the previous screen (game type or Continue), with or without draws; supersedes "back goes to Home". Gold card style extended to the main actions and the last game. Export/import moved to phase 6, removed from Home until then; phase 5 = installable app; table test = phase 7.
 - 2026-12-02 — Background: forest photo instead of the drawn night scene.
+- 2026-12-02 — Gold cards more vivid (`#FFE08A → #EDB230`); a disabled one is silver (`#6A7177 → #535A60`).
