@@ -41,6 +41,8 @@ button:disabled { opacity: .4; cursor: default; }
 .home { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
 .home h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1.05; }
 .tagline { color: var(--muted); font-style: italic; margin: 6px 0 0; }
+.update { border-color: var(--yellow); }
+body:not(.update-ready) .update { display: none; }
 
 /* Players */
 /* Three groups: number, names, button (44px apart, with the page gap) */

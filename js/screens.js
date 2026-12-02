@@ -44,6 +44,7 @@ export function home(root) {
   root.append($("home-template").content.cloneNode(true));
   $("new-game").addEventListener("click", () => { draft = newDraft(); keepDraft(); go("giocatori"); });
   $("continue").addEventListener("click", () => go("continua"));
+  $("update").addEventListener("click", () => location.reload());
   $("continue").disabled = store.data.games.length === 0;
 }
 
