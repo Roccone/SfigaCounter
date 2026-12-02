@@ -24,7 +24,7 @@
 ## 2. MVP and "Later" list
 
 ### MVP (first version)
-1. **Home:** New game, Continue, Export all, Import all. The only screen without a back arrow.
+1. **Home:** New game, Continue (Export all, Import all from phase 6). The only screen without a back arrow.
 2. **Players** (after New game): number with − / + (min 1, max 6, default 2); scrollable list of name pills below (default "René", "Marco", then "Giocatore 3, 4, 5, 6"); tap a pill to edit (max 40 chars, max 2 lines; pills full width up to 400 px). "Continua" button.
 3. **New game type:** Campaign or Standalone. Standalone goes straight to the token screen.
 4. **New campaign:** editable title (default "Campagna 1", max 60 chars) and "Crea campagna", which creates "Scenario 1" automatically and opens the token screen.
@@ -50,7 +50,7 @@
    - End scenario: no confirmation. Opens the campaign page (campaign) or Home (standalone). An ended scenario can still be continued.
    - Restart and End come last, apart from the rest.
 8. **Continue:** the last game, large, on top; below, a scrollable list of campaigns and standalone scenarios, most recent first. Standalone opens the token screen as it was left; campaign opens the campaign page.
-9. **Navigation:** back arrow on every screen except Home; it returns to the previous screen. From the token screen: campaign page (campaign) or Home (standalone). A standalone left for Home with no tokens drawn is not saved. No exit modal, except when saving has failed (see Saving).
+9. **Navigation:** back arrow on every screen except Home; it returns to the previous screen. From the token screen: campaign page (campaign), or the screen it was opened from: game type or Continue (standalone). A standalone left with no tokens drawn is not saved. No exit modal, except when saving has failed (see Saving).
 10. **Saving:** automatic after every change. Small indicator at the top of the token screen: "Salvato" (muted), only after the data has been written and read back, or "Non salvato" (amber, warning icon) if saving failed: it retries at the next token and on tap, and leaving the token screen shows a warning.
 11. **Installable + offline** (PWA), so it opens like an app at the table, even without signal.
 
@@ -103,10 +103,11 @@
 
 1. **Planning** — this doc. ✅ Done (2026-12-01).
 2. **Setup** — new repo, CLAUDE.md / PLAN.md / README.md, GitHub Pages live with an empty page, token font loaded and visible.
-3. **Token screen** — with fake data: counters, %, totals, undo + toast, history strip, player tabs (incl. "+X" dropdown).
-4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage and save indicator; Continue; back; menu.
-5. **Backup + PWA** — export/import, install, offline.
-6. **Table test** — a real session with Marco; bugs go to "Da migliorare" in Notion.
+3. **Token screen** — with fake data: counters, %, totals, undo + toast, history strip, player tabs (incl. "+X" dropdown). ✅ Done (2026-12-02).
+4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage and save indicator; Continue; back; menu. Part 1 (saving, screens, navigation) built; part 2 (menu, change players, stats switch) to do.
+5. **PWA** — installable on phones, offline.
+6. **Backup** — export/import.
+7. **Table test** — a real session with Marco; bugs go to "Da migliorare" in Notion.
 
 ## 5. Flows and screens
 
@@ -127,10 +128,10 @@ Token ── menu ──> Home | Statistiche giocatore on/off | Cambia giocatori
 
 ## 6. Design (style preview v0.3, 2026-12-01)
 
-Reference implementation: `style-preview.html` (mock token screen, clickable).
+Reference implementation: `docs/style-preview.html` (mock token screen, clickable).
 
 **Colours**
-- Except for the End scenario button (see Components), UI uses only **white `#FAFAFA`** and **amber `#FFBF00`** (accents, selected states, ornaments) on dark night tones (`#070b0f`, `#0e161d`, `#16222b`); muted text `#9aa3a8`. No beige in the UI.
+- Except for the gold cards (see Components), UI uses only **white `#FAFAFA`** and **amber `#FFBF00`** (accents, selected states, ornaments) on dark night tones (`#070b0f`, `#0e161d`, `#16222b`); muted text `#9aa3a8`. No beige in the UI.
 - Token colours, matched to the physical tokens: tentacle red `#8E1C21` (disc gradient `#A4282B → #681015`), Elder Sign teal `#548B97` (gradient `#6AA0AA → #3B6B77`). Cream only inside the tokens, as printed.
 
 **Fonts**
@@ -142,13 +143,13 @@ Reference implementation: `style-preview.html` (mock token screen, clickable).
 - Big tokens look physical: coloured edge underneath, cast shadow, top-left sheen, press-down on tap.
 
 **Background**
-- Dark night scene, barely visible: storm clouds, a pale glow, treeline and rooftops with a steeple, a faint tendril in the sky. Original drawing, inspired by (not copied from) the reference image.
+- Dark forest photo (Unsplash), fitted to the full height with the sides cut, darkened so text stays readable: `assets/backdrop.jpg`. Replaces the drawn night scene.
 
 **Components**
 - Stacked progress bar (star / tentacle / other) for the player and, thinner, in the totals cards.
 - Secondary button: transparent, 1 px light border, 8 px radius, icon + label.
 - Tabs: Arkhamic 24 px, vertically centred in a fixed-height tab; selected = amber + bold, with an amber bar above the tab (outside, half width); unselected = muted, normal weight.
-- End scenario button ("gold card"): background gradient `#F3DC9A → #D9B45A`, night-blue text `#0e161d` in Arkhamic 24 px, double frame (night-blue border, gold outer ring, thin inner line), 8 px radius. The only gold element: an exception to the white + amber rule.
+- Gold card (End scenario, Home "Continua", Players "Continua", "Campagna", "Crea campagna", last game in Continue): background gradient `#FFE08A → #EDB230`, night-blue text `#0e161d` in Arkhamic 24 px, double frame (night-blue border, gold outer ring, thin inner line), 8 px radius. The only gold elements: an exception to the white + amber rule.
 - Ornaments: amber art nouveau divider, used sparingly.
 
 **General**
@@ -181,3 +182,8 @@ Reference implementation: `style-preview.html` (mock token screen, clickable).
 - 2026-12-02 — End scenario button: gold card style (option C of the preview).
 - 2026-12-02 — Sequenza labels keep the number of names ending with one ("Giocatore 3" → G3).
 - 2026-12-02 — Sequenza uses the full width (page margins kept): the 2–3 tokens of empty space on the left are dropped.
+- 2026-12-02 — Phase 4: one page with addresses like `#/token/…`, so unsaved draws survive moving between screens; the browser history mirrors the path from Home, so the arrow and Android's back do the same thing.
+- 2026-12-02 — Standalone default name "Standalone 1, 2…", editable. Renaming a player applies to the whole game. − removes the last player, + brings them back; a × on each pill only in "Cambia giocatori". Stats switch: one setting for the whole app. Ended scenario: end date stored, "Concluso" in lists, cleared by the next draw.
+- 2026-12-02 — Back from a standalone goes to the previous screen (game type or Continue), with or without draws; supersedes "back goes to Home". Gold card style extended to the main actions and the last game. Export/import moved to phase 6, removed from Home until then; phase 5 = installable app; table test = phase 7.
+- 2026-12-02 — Background: forest photo instead of the drawn night scene.
+- 2026-12-02 — Gold cards more vivid (`#FFE08A → #EDB230`); a disabled one is silver (`#6A7177 → #535A60`).
