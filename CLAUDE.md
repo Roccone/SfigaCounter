@@ -16,6 +16,9 @@ Elder Sign (star), Auto-fail (tentacle), Other. Private use by René and Marco.
   Load the sprite with `loadTokens()` from `js/tokens.js`; use `<svg class="token"><use href="#tok-elder"/></svg>`
   (`tok-elder`, `tok-tentacle`, `tok-other`).
 - **Fonts:** bundled in `assets/fonts/`, declared in `css/fonts.css` (Arkhamic titles/tabs, Alegreya body, Teutonic numbers).
+- **Offline:** `sw.js` lists every file the app needs: add new files there (and remove deleted ones), or offline use and
+  updates break. Off on localhost; open `http://localhost:8918/?sw` to test it.
+- **Icons:** `assets/icons/` is generated — edit `tools/build-icons.py`, then run it (needs Chrome on macOS).
 - **Run locally:** `python3 -m http.server 8918` from the repo root (the sprite is fetched, so `file://` won't work).
 - Keep the ArkhamCards credit and the "not affiliated with Fantasy Flight Games" disclaimer in the app and README.
 - The user is learning: keep code small, readable and commented where it isn't obvious.

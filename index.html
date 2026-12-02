@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b0f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon-192.png">
 <title>Sfiga Counter</title>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/screens.css">
@@ -41,6 +43,8 @@
     <button type="button" class="btn-primary" id="new-game">Nuova partita</button>
     <button type="button" class="btn-gold" id="continue">Continua</button>
   </nav>
+  <!-- Shown only when a new version has been downloaded (js/offline.js) -->
+  <button type="button" class="btn-secondary update" id="update">Nuova versione pronta: aggiorna</button>
   <p class="credit">Token e font da <a href="https://github.com/zzorba/ArkhamCards" style="color:inherit">ArkhamCards</a>.
     Non affiliato né approvato da Fantasy Flight Games.</p>
 </main>
