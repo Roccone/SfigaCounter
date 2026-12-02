@@ -77,9 +77,9 @@ composition). Private use: René and his friend Marco.
    selected player.
 5. **Undo** ("Annulla", secondary button) — removes the **last token overall**
    (whatever player), with a short message ("Annullato: tentacolo di Marco").
-6. **Sequence** — draws of all players of the scenario, initial below (selected
-   player's in yellow). Right-aligned, newest on the left, 2–3 tokens of empty
-   space always kept on the left; horizontally scrollable.
+6. **Sequence** — draws of all players of the scenario, initial below, plus the
+   number if the name ends with one, e.g. G3 (selected player's in yellow). Right-aligned, newest on the left,
+   full width within the page margins; horizontally scrollable.
 7. **Player tabs** — at the bottom; with 5–6 players, first 3 + "+X".
 
 With player stats off, the scenario stats replace the player's, bigger, and
