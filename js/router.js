@@ -5,11 +5,12 @@ import { askYesNo } from "./dom.js";
 import { isSaved } from "./store.js";
 
 let screens = {};
-let current = null;      // { depth, leave, guarded }
+let current = null;      // { depth, leave, guardSteps }
 let skipGuard = false;   // the user already chose to leave
 
 // "#/token/g_1/s_2" → screens.token(root, "g_1", "s_2").
-// A screen may return { leave, guarded }: leave() runs when it closes; guarded = warn if not saved.
+// A screen may return { leave, guardSteps }: leave() runs when it closes; guardSteps = going back this
+// many steps or more means leaving the game, so warn if not saved (token screen 1, its menu 2).
 // A screen that can't be shown (unknown id, lost draft) returns false: back to Home.
 function show() {
   const [name, ...args] = location.hash.split("/").slice(1);
@@ -41,7 +42,8 @@ export function go(path) {
   show();
 }
 
-export const back = () => history.back();
+export const back = (steps = 1) => history.go(-steps);
+export const goHome = () => back(current.depth);
 
 // Forget the steps in between: the history becomes Home > path > path…
 let pendingPaths = null;
@@ -65,15 +67,15 @@ async function onPopState() {
     return pushAll(paths);
   }
   const depth = history.state?.depth ?? 0;
-  if (current.guarded && depth === current.depth) return;   // came back, see below
-  if (current.guarded && !isSaved() && !skipGuard) {
-    const steps = depth - current.depth;
-    history.go(-steps);         // stay here while asking
+  const steps = current.depth - depth;   // how far back
+  if (current.guardSteps && steps === 0) return;   // came back, see below
+  if (steps >= current.guardSteps && !isSaved() && !skipGuard) {
+    history.go(steps);          // stay here while asking
     if (document.querySelector("dialog.ask")) return;
     const leave = await askYesNo("Gli ultimi token non sono stati salvati. Se chiudi l'app vanno persi. Uscire lo stesso?", "Esci", "Resta");
     if (!leave) return;
     skipGuard = true;
-    history.go(steps);
+    history.go(-steps);
     return;
   }
   skipGuard = false;

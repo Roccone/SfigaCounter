@@ -45,7 +45,7 @@
 7. **Menu (hamburger, token screen only):**
    - Home.
    - Player stats on/off.
-   - Change players: opens the Players screen; its back arrow returns to the menu.
+   - Change players: the Players screen for this scenario; its back arrow returns to the menu. × takes out one player, − the last; + brings back a removed player (or adds a new one if nobody is out). "Nuovo giocatore" adds someone new while others are out.
    - Restart scenario: after a Yes/No confirmation, deletes all the draws of that scenario.
    - End scenario: no confirmation. Opens the campaign page (campaign) or Home (standalone). An ended scenario can still be continued.
    - Restart and End come last, apart from the rest.
@@ -77,6 +77,7 @@
 ```json
 {
   "version": 1,
+  "playerStats": true,
   "games": [
     {
       "id": "g_…",
@@ -104,7 +105,7 @@
 1. **Planning** — this doc. ✅ Done (2026-12-01).
 2. **Setup** — new repo, CLAUDE.md / PLAN.md / README.md, GitHub Pages live with an empty page, token font loaded and visible.
 3. **Token screen** — with fake data: counters, %, totals, undo + toast, history strip, player tabs (incl. "+X" dropdown). ✅ Done (2026-12-02).
-4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage and save indicator; Continue; back; menu. Part 1 (saving, screens, navigation) built; part 2 (menu, change players, stats switch) to do.
+4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage and save indicator; Continue; back; menu. ✅ Built (2026-12-02), phone test to do.
 5. **PWA** — installable on phones, offline.
 6. **Backup** — export/import.
 7. **Table test** — a real session with Marco; bugs go to "Da migliorare" in Notion.
@@ -188,3 +189,4 @@ Reference implementation: `docs/style-preview.html` (mock token screen, clickabl
 - 2026-12-02 — Background: forest photo instead of the drawn night scene.
 - 2026-12-02 — Gold cards more vivid (`#FFE08A → #EDB230`); a disabled one is silver (`#6A7177 → #535A60`).
 - 2026-12-02 — Players screen: name buttons with 8 px corners like the other buttons; number, names and "Continua" as three spaced groups. Game type: "Continua →" returns to the standalone just left.
+- 2026-12-02 — Menu is a full screen. Change players: "Nuovo giocatore" button, because renaming a returning player would hand over their draws. With player stats off, the title above the stats is "Scenario".
