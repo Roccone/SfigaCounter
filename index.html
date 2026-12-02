@@ -2,18 +2,12 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b0f">
 <title>Sfiga Counter</title>
 <link rel="stylesheet" href="css/theme.css">
-<style>
-  main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-         gap: 28px; padding: 40px 20px; text-align: center; }
-  h1 { font-size: clamp(40px, 11vw, 64px); line-height: 1.05; }
-  .tagline { color: var(--muted); font-style: italic; margin: 6px 0 0; }
-  .row { display: flex; gap: 28px; justify-content: center; }
-  .status { color: var(--yellow); font-variant: small-caps; letter-spacing: .08em; }
-</style>
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/token-screen.css">
 </head>
 <body>
 
@@ -30,33 +24,85 @@
     </symbol>
 </defs></svg>
 
-<!-- ======================= Background ======================= -->
-<div class="backdrop" aria-hidden="true"><img src="assets/backdrop.svg" alt=""></div>
+<div class="backdrop" aria-hidden="true"><img src="assets/backdrop.jpg" alt=""></div>
 
-<main>
+<!-- The current screen goes here (js/router.js) -->
+<div id="app"></div>
+
+<!-- ======================= Home ======================= -->
+<template id="home-template">
+<main class="home">
   <header>
     <h1>Arkham<br>Sfiga Counter</h1>
     <p class="tagline">Abbiamo davvero sfiga? Contiamo i token e vediamo.</p>
     <svg class="divider"><use href="#orn-divider"/></svg>
   </header>
-
-  <div class="row">
-    <button class="tap e" aria-label="Stella"><svg class="token" style="--s:75px"><use href="#tok-elder"/></svg></button>
-    <button class="tap t" aria-label="Tentacolo"><svg class="token" style="--s:75px"><use href="#tok-tentacle"/></svg></button>
-    <button class="tap o" aria-label="Altro"><svg class="token" style="--s:75px"><use href="#tok-other"/></svg></button>
-  </div>
-
-  <p class="status">In costruzione · fase 3: schermata token</p>
-  <a class="btn-secondary" href="token.html">Schermata token</a>
-  <a class="btn-secondary" href="docs/style-preview.html">Style preview</a>
-
+  <nav class="list">
+    <button type="button" class="btn-primary" id="new-game">Nuova partita</button>
+    <button type="button" class="btn-gold" id="continue">Continua</button>
+  </nav>
   <p class="credit">Token e font da <a href="https://github.com/zzorba/ArkhamCards" style="color:inherit">ArkhamCards</a>.
     Non affiliato né approvato da Fantasy Flight Games.</p>
 </main>
+</template>
 
-<script type="module">
-  import { loadTokens } from "./js/tokens.js";
-  loadTokens();
-</script>
+<!-- ======================= Token screen ======================= -->
+<template id="token-template">
+<main class="screen">
+  <!-- The menu does nothing until the next step of phase 4 -->
+  <header class="topbar">
+    <button type="button" id="back" aria-label="Indietro">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+    </button>
+    <div class="where" id="where"><button type="button" class="save-state" id="save-state" aria-live="polite"></button></div>
+    <button type="button" aria-label="Menu" disabled>
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </header>
+
+  <!-- Everything between header and tabs: scrolls only on very short screens -->
+  <div class="content">
+    <!-- General stats: cards and dots are created in token-screen.js -->
+    <section class="general" aria-label="Statistiche generali">
+      <div class="cards" id="cards"></div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <section class="player" aria-label="Giocatore selezionato">
+      <h1 class="player-name" id="player-name"></h1>
+      <div class="player-bar"><div class="split" id="player-bar"></div><span class="count" id="player-total"></span></div>
+      <div class="counters">
+        <div class="counter" data-token="star">
+          <span class="pct"></span><span class="n"></span>
+          <button type="button" class="tap e" aria-label="Aggiungi stella"><svg class="token"><use href="#tok-elder"/></svg></button>
+        </div>
+        <div class="counter" data-token="tentacle">
+          <span class="pct"></span><span class="n"></span>
+          <button type="button" class="tap t" aria-label="Aggiungi tentacolo"><svg class="token"><use href="#tok-tentacle"/></svg></button>
+        </div>
+        <div class="counter" data-token="other">
+          <span class="pct"></span><span class="n"></span>
+          <button type="button" class="tap o" aria-label="Aggiungi altro"><svg class="token"><use href="#tok-other"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" class="btn-secondary undo" id="undo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      Annulla
+    </button>
+
+    <section class="history" aria-label="Sequenza">
+      <div class="toast" id="toast" role="status"></div>
+      <h2>Sequenza</h2>
+      <div class="strip" id="strip"></div>
+    </section>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="Giocatori"></nav>
+</main>
+</template>
+
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

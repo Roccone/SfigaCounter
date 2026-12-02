@@ -1,29 +1,14 @@
 // Token screen: the draws are the only data; after every change render() recomputes everything from them.
-import { loadTokens } from "./tokens.js";
-import { makeFakeGame } from "./fake-data.js";
+import { $, make, makeEditable } from "./dom.js";
+import { back } from "./router.js";
+import { MAX_TITLE } from "./screens.js";
+import { findGame, findScenario, renameScenario, saveGame, save, isSaved, onSave } from "./store.js";
 import { TOKENS, tally, percent, initial } from "./stats.js";
 
 const SYMBOL = { star: "tok-elder", tentacle: "tok-tentacle", other: "tok-other" };
 const ITALIAN = { star: "stella", tentacle: "tentacolo", other: "altro" };
 const TOAST_MS = 2500;
 const LONG_TAB = 8, LONG_TITLE = 18;   // characters above which the name is written smaller
-
-const game = makeFakeGame(location.search);
-const scenario = game.scenarios.at(-1);
-const isCampaign = game.type === "campaign";
-const findPlayer = id => game.players.find(p => p.id === id);
-const players = scenario.activePlayerIds.map(findPlayer);
-let selectedId = players[0].id;
-
-const $ = id => document.getElementById(id);
-
-// Create an element. Text goes through textContent, so a name can never be read as HTML.
-function make(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
 
 function makeToken(token) {
   const span = document.createElement("span");
@@ -40,181 +25,220 @@ function fillBar(bar, counts) {
   }));
 }
 
-// ---------- Built once ----------
+export function tokenScreen(root, gameId, scenarioId) {
+  const game = findGame(gameId);
+  const scenario = findScenario(game, scenarioId);
+  if (!scenario) return false;
+  const isCampaign = game.type === "campaign";
+  const findPlayer = id => game.players.find(p => p.id === id);
+  const players = scenario.activePlayerIds.map(findPlayer);
+  let selectedId = players[0].id;
+  root.append($("token-template").content.cloneNode(true));
 
-function buildHeader() {
-  $("where").append(...(isCampaign ? [game.title] : []), make("b", "", scenario.name));
-}
+  // Listeners on the whole document must go away with the screen
+  const listening = new AbortController();
+  const { signal } = listening;
 
-// Cards to swipe. Each one knows how to get its own draws.
-const cards = [{ label: "Scenario", draws: () => scenario.draws }];
-if (isCampaign) cards.push({ label: "Campagna", draws: () => game.scenarios.flatMap(s => s.draws) });
+  // ---------- Built once ----------
 
-function buildCards() {
-  for (const card of cards) {
-    card.node = make("div", "card");
-    $("cards").append(card.node);
+  function buildHeader() {
+    $("back").addEventListener("click", back);
+    const name = makeEditable({
+      className: "scenario-name", value: scenario.name, max: MAX_TITLE, label: "Nome dello scenario",
+      onChange: text => renameScenario(game, scenario, text),
+    });
+    $("where").prepend(...(isCampaign ? [game.title] : []), name);
+    $("save-state").addEventListener("click", () => { if (!isSaved()) save(); });   // tap to retry
   }
-  if (cards.length < 2) return;   // standalone: nothing to swipe, no dots
 
-  const box = $("cards");
-  const step = () => cards[1].node.offsetLeft - cards[0].node.offsetLeft;
-  cards.forEach((card, i) => {
-    const dot = make("button");
-    dot.type = "button";
-    dot.ariaLabel = `Mostra ${card.label}`;
-    dot.addEventListener("click", () => box.scrollTo({ left: i * step(), behavior: "smooth" }));
-    $("dots").append(dot);
-  });
-  const updateDots = () => {
-    const page = Math.round(box.scrollLeft / step());
-    [...$("dots").children].forEach((dot, i) => { dot.ariaCurrent = String(i === page); });
-  };
-  box.addEventListener("scroll", updateDots, { passive: true });
-  updateDots();
-}
+  // Cards to swipe. Each one knows how to get its own draws.
+  const cards = [{ label: "Scenario", draws: () => scenario.draws }];
+  if (isCampaign) cards.push({ label: "Campagna", draws: () => game.scenarios.flatMap(s => s.draws) });
 
-// ---------- Player tabs ----------
-
-const MAX_TABS = 4;   // more players than this: first 3 tabs + "+X"
-const tabPlayers = players.length > MAX_TABS ? players.slice(0, 3) : players;
-const morePlayers = players.slice(tabPlayers.length);
-
-function makePlayerButton(player, className) {
-  const button = make("button", className);
-  button.type = "button";
-  button.dataset.player = player.id;
-  button.append(make("span", "", player.name));
-  button.addEventListener("click", () => {
-    selectedId = player.id;
-    showMore(false);
-    render();
-  });
-  return button;
-}
-
-function buildTabs() {
-  for (const player of tabPlayers) {
-    $("tabs").append(makePlayerButton(player, player.name.length > LONG_TAB ? "tab long" : "tab"));
-  }
-  if (!morePlayers.length) return;
-
-  const moreTab = make("button", "tab");
-  moreTab.id = "more-tab";
-  moreTab.type = "button";
-  moreTab.ariaLabel = "Altri giocatori";
-  moreTab.append(make("span", "", `+${morePlayers.length}`));
-  moreTab.addEventListener("click", () => showMore($("more").hidden));
-
-  const list = make("div", "more");
-  list.id = "more";
-  list.append(...morePlayers.map(p => makePlayerButton(p, "")));
-  $("tabs").append(moreTab, list);
-  showMore(false);
-
-  // Close with a tap elsewhere or Esc
-  document.addEventListener("click", e => { if (!$("tabs").contains(e.target)) showMore(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") showMore(false); });
-}
-
-function showMore(open) {
-  if (!morePlayers.length) return;
-  $("more").hidden = !open;
-  $("more-tab").ariaExpanded = String(open);
-}
-
-// ---------- Redrawn after every change ----------
-
-function renderCards() {
-  for (const card of cards) {
-    const counts = tally(card.draws());
-    const mini = make("div", "mini");
-    for (const t of TOKENS) {
-      const item = make("span");
-      item.append(makeToken(t), `${percent(counts[t], counts.total)}%`);
-      mini.append(item);
+  function buildCards() {
+    for (const card of cards) {
+      card.node = make("div", "card");
+      $("cards").append(card.node);
     }
-    const bar = make("div", "split");
-    fillBar(bar, counts);
-    card.node.replaceChildren(make("h2", "", `${card.label} (${counts.total})`), mini, bar);
-  }
-}
+    if (cards.length < 2) return;   // standalone: nothing to swipe, no dots
 
-function renderPlayer() {
-  const { name } = findPlayer(selectedId);
-  const counts = tally(scenario.draws.filter(d => d.playerId === selectedId));
-  $("player-name").textContent = name;
-  $("player-name").classList.toggle("long", name.length > LONG_TITLE);
-  $("player-total").textContent = `(${counts.total})`;
-  fillBar($("player-bar"), counts);
+    const box = $("cards");
+    const step = () => cards[1].node.offsetLeft - cards[0].node.offsetLeft;
+    cards.forEach((card, i) => {
+      const dot = make("button");
+      dot.type = "button";
+      dot.ariaLabel = `Mostra ${card.label}`;
+      dot.addEventListener("click", () => box.scrollTo({ left: i * step(), behavior: "smooth" }));
+      $("dots").append(dot);
+    });
+    const updateDots = () => {
+      const page = Math.round(box.scrollLeft / step());
+      [...$("dots").children].forEach((dot, i) => { dot.ariaCurrent = String(i === page); });
+    };
+    box.addEventListener("scroll", updateDots, { passive: true });
+    updateDots();
+  }
+
+  function renderSaveState() {
+    const ok = isSaved();
+    $("save-state").textContent = ok ? "Salvato" : "⚠ Non salvato";
+    $("save-state").classList.toggle("failed", !ok);
+  }
+
+  // ---------- Player tabs ----------
+
+  const MAX_TABS = 4;   // more players than this: first 3 tabs + "+X"
+  const tabPlayers = players.length > MAX_TABS ? players.slice(0, 3) : players;
+  const morePlayers = players.slice(tabPlayers.length);
+
+  function makePlayerButton(player, className) {
+    const button = make("button", className);
+    button.type = "button";
+    button.dataset.player = player.id;
+    button.append(make("span", "", player.name));
+    button.addEventListener("click", () => {
+      selectedId = player.id;
+      showMore(false);
+      render();
+    });
+    return button;
+  }
+
+  function buildTabs() {
+    for (const player of tabPlayers) {
+      $("tabs").append(makePlayerButton(player, player.name.length > LONG_TAB ? "tab long" : "tab"));
+    }
+    if (!morePlayers.length) return;
+
+    const moreTab = make("button", "tab");
+    moreTab.id = "more-tab";
+    moreTab.type = "button";
+    moreTab.ariaLabel = "Altri giocatori";
+    moreTab.append(make("span", "", `+${morePlayers.length}`));
+    moreTab.addEventListener("click", () => showMore($("more").hidden));
+
+    const list = make("div", "more");
+    list.id = "more";
+    list.append(...morePlayers.map(p => makePlayerButton(p, "")));
+    $("tabs").append(moreTab, list);
+    showMore(false);
+
+    // Close with a tap elsewhere or Esc
+    document.addEventListener("click", e => { if (!$("tabs").contains(e.target)) showMore(false); }, { signal });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") showMore(false); }, { signal });
+  }
+
+  function showMore(open) {
+    if (!morePlayers.length) return;
+    $("more").hidden = !open;
+    $("more-tab").ariaExpanded = String(open);
+  }
+
+  // ---------- Redrawn after every change ----------
+
+  function renderCards() {
+    for (const card of cards) {
+      const counts = tally(card.draws());
+      const mini = make("div", "mini");
+      for (const t of TOKENS) {
+        const item = make("span");
+        item.append(makeToken(t), `${percent(counts[t], counts.total)}%`);
+        mini.append(item);
+      }
+      const bar = make("div", "split");
+      fillBar(bar, counts);
+      card.node.replaceChildren(make("h2", "", `${card.label} (${counts.total})`), mini, bar);
+    }
+  }
+
+  function renderPlayer() {
+    const { name } = findPlayer(selectedId);
+    const counts = tally(scenario.draws.filter(d => d.playerId === selectedId));
+    $("player-name").textContent = name;
+    $("player-name").classList.toggle("long", name.length > LONG_TITLE);
+    $("player-total").textContent = `(${counts.total})`;
+    fillBar($("player-bar"), counts);
+    for (const counter of document.querySelectorAll(".counter")) {
+      const t = counter.dataset.token;
+      counter.querySelector(".pct").textContent = `${percent(counts[t], counts.total)}%`;
+      counter.querySelector(".n").textContent = counts[t];
+    }
+  }
+
+  function renderStrip() {
+    // toReversed(): newest first, so it is the leftmost
+    $("strip").replaceChildren(...scenario.draws.toReversed().map(d => {
+      const item = make("div");
+      item.append(makeToken(d.token), make("small", d.playerId === selectedId ? "me" : "", initial(findPlayer(d.playerId).name)));
+      return item;
+    }));
+  }
+
+  function renderTabs() {
+    for (const button of document.querySelectorAll("[data-player]")) {
+      button.ariaPressed = String(button.dataset.player === selectedId);
+    }
+    if (morePlayers.length) $("more-tab").ariaPressed = String(morePlayers.some(p => p.id === selectedId));
+  }
+
+  function render() {
+    renderCards();
+    renderPlayer();
+    renderStrip();
+    renderTabs();
+    $("undo").disabled = scenario.draws.length === 0;
+  }
+
+  // ---------- Actions ----------
+
+  function addDraw(token) {
+    scenario.draws.push({ playerId: selectedId, token, at: new Date().toISOString() });
+    saveGame(game);
+    hideToast();   // the old message is no longer about the last token
+    render();
+    $("strip").scrollLeft = 0;   // show the newest
+  }
+
+  function undo() {
+    const removed = scenario.draws.pop();   // last token overall, whoever drew it
+    if (!removed) return;
+    saveGame(game);
+    render();
+    $("strip").scrollLeft = 0;
+    showToast(`Annullato: ${ITALIAN[removed.token]} di ${findPlayer(removed.playerId).name}`);
+  }
+
+  let toastTimer;
+  function showToast(text) {
+    $("toast").textContent = text;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);   // a new undo restarts the countdown
+    toastTimer = setTimeout(hideToast, TOAST_MS);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $("toast").classList.remove("show");
+  }
+
+  // ---------- Start ----------
+
+  buildHeader();
+  buildCards();
+  buildTabs();
   for (const counter of document.querySelectorAll(".counter")) {
-    const t = counter.dataset.token;
-    counter.querySelector(".pct").textContent = `${percent(counts[t], counts.total)}%`;
-    counter.querySelector(".n").textContent = counts[t];
+    counter.querySelector(".tap").addEventListener("click", () => addDraw(counter.dataset.token));
   }
-}
-
-function renderStrip() {
-  // toReversed(): newest first, so it is the leftmost
-  $("strip").replaceChildren(...scenario.draws.toReversed().map(d => {
-    const item = make("div");
-    item.append(makeToken(d.token), make("small", d.playerId === selectedId ? "me" : "", initial(findPlayer(d.playerId).name)));
-    return item;
-  }));
-}
-
-function renderTabs() {
-  for (const button of document.querySelectorAll("[data-player]")) {
-    button.ariaPressed = String(button.dataset.player === selectedId);
-  }
-  if (morePlayers.length) $("more-tab").ariaPressed = String(morePlayers.some(p => p.id === selectedId));
-}
-
-function render() {
-  renderCards();
-  renderPlayer();
-  renderStrip();
-  renderTabs();
-  $("undo").disabled = scenario.draws.length === 0;
-}
-
-// ---------- Actions ----------
-
-function addDraw(token) {
-  scenario.draws.push({ playerId: selectedId, token, at: new Date().toISOString() });
-  hideToast();   // the old message is no longer about the last token
+  $("undo").addEventListener("click", undo);
+  renderSaveState();
+  const stopListening = onSave(renderSaveState);
   render();
-  $("strip").scrollLeft = 0;   // show the newest
-}
 
-function undo() {
-  const removed = scenario.draws.pop();   // last token overall, whoever drew it
-  if (!removed) return;
-  render();
-  $("strip").scrollLeft = 0;
-  showToast(`Annullato: ${ITALIAN[removed.token]} di ${findPlayer(removed.playerId).name}`);
+  return {
+    guarded: true,   // warn before leaving if the last save failed
+    leave() {
+      clearTimeout(toastTimer);
+      stopListening();
+      listening.abort();
+    },
+  };
 }
-
-let toastTimer;
-function showToast(text) {
-  $("toast").textContent = text;
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer);   // a new undo restarts the countdown
-  toastTimer = setTimeout(hideToast, TOAST_MS);
-}
-function hideToast() {
-  clearTimeout(toastTimer);
-  $("toast").classList.remove("show");
-}
-
-// ---------- Start ----------
-
-buildHeader();
-buildCards();
-buildTabs();
-for (const counter of document.querySelectorAll(".counter")) {
-  counter.querySelector(".tap").addEventListener("click", () => addDraw(counter.dataset.token));
-}
-$("undo").addEventListener("click", undo);
-render();
-loadTokens();

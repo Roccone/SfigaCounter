@@ -23,7 +23,7 @@ composition). Private use: René and his friend Marco.
 
 ## Flow
 
-1. **Home**: New game · Continue · Import · Export
+1. **Home**: New game · Continue (Import / Export: phase 6)
 2. **New game** → **Players screen**: count with − / + (default 2, min 1,
    max 6), scrollable list of name pills (see Players), **Continue**
 3. Choose **Campaign** or **Standalone**
@@ -35,8 +35,8 @@ composition). Private use: René and his friend Marco.
    screen
 
 - **Back**: arrow top-left on every screen except Home, to the previous screen.
-  From the Token screen: Campaign screen, or Home if standalone. A standalone
-  with no draws is not saved.
+  From the Token screen: Campaign screen, or the screen a standalone was opened
+  from (game type or Continue). A standalone with no draws is not saved.
 - No exit modal (only a warning if saving failed): data is saved automatically after every change. A small
   "Salvato" / "Non salvato" indicator at the top shows whether it worked.
 

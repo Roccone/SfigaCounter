@@ -9,6 +9,8 @@
   /* UI colours: white + amber only */
   --white:  #FAFAFA;
   --yellow: #FFBF00;
+  --gold-1: #F3DC9A;   /* gold cards only */
+  --gold-2: #D9B45A;
   --muted:  #9aa3a8;
   --line:   #ffffff1f;
   /* Token colours (from the physical tokens) */
@@ -32,15 +34,12 @@ body {
 }
 h1, h2, h3 { font-family: var(--font-title); font-weight: normal; margin: 0; }
 
-/* ---------- Background: dark night scene, barely visible ---------- */
-.backdrop {
-  position: fixed; inset: 0; z-index: -1; overflow: hidden;
-  background:
-    radial-gradient(120% 60% at 70% 30%, #1b2a33 0%, transparent 60%),
-    radial-gradient(90% 50% at 20% 0%, #121d25 0%, transparent 70%),
-    linear-gradient(180deg, var(--night-1) 0%, var(--night-0) 75%);
-}
-.backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+/* ---------- Background: forest photo, full height (the sides are cut), darkened so text stays readable ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--night-0); }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; object-position: 51.5% center; }   /* the light path is just right of centre */
+.backdrop::after { content: ""; position: absolute; inset: 0;
+  /* Darker at the top, where the sky glows: keeps the muted text at 4.5:1 or more */
+  background: linear-gradient(rgb(7 11 15 / .74), rgb(7 11 15 / .66) 60%, rgb(7 11 15 / .45)); }
 
 /* ---------- Ornament ---------- */
 .divider { display: block; width: min(420px, 90%); height: 28px; margin: 18px auto 0; color: var(--yellow); }
