@@ -1,0 +1,125 @@
+/* Token screen (token.html). Colours, fonts, tokens and buttons come from theme.css. */
+
+.screen {
+  height: 100vh; height: 100dvh;   /* dvh = without the browser's own bars */
+  max-width: 600px; margin: 0 auto; display: flex; flex-direction: column;
+  /* Installed app: stay clear of the notch / camera hole and rounded corners */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  --token: clamp(64px, min(20vw, 10.5vh), 110px);   /* big tokens: about 75px on a phone, larger on a tablet */
+  user-select: none; -webkit-user-select: none;   /* a long press must not select text */
+}
+body { overscroll-behavior: none; overflow: hidden; }   /* no pull-to-refresh while playing */
+.content { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; padding: 0 16px; }
+.content > * { flex-shrink: 0; }
+
+/* ---------- Header ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; }
+.topbar button { width: 44px; height: 44px; padding: 10px; border: 0; background: none; color: var(--white); }
+.topbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.where { min-width: 0; text-align: center; font-size: 14px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+.where b { display: block; font-weight: 500; color: var(--white); }
+
+/* ---------- General stats: one card per page, swiped with native scroll ---------- */
+.cards { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.card { flex: 0 0 100%; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px 12px; background: #0e161dcc; }
+.card h2 { font: 500 14px var(--font-body); color: var(--muted); font-variant: small-caps; letter-spacing: .06em; }
+.card .mini { display: flex; justify-content: space-around; margin: 4px 0 8px; }
+.card .mini span { display: inline-flex; align-items: center; gap: 6px; }
+.card .token { --s: 20px; }
+.card .split { height: 3px; }
+.dots { display: flex; justify-content: center; }
+.dots:empty { display: none; }
+.dots button { padding: 8px 5px; border: 0; background: none; cursor: pointer; }   /* padding = bigger tap area */
+.dots button::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: #ffffff40; }
+.dots button[aria-current="true"]::before { background: var(--yellow); }
+
+/* Stacked bar: one coloured segment per token type */
+.split { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; background: #ffffff14; }
+.split i { height: 100%; flex: 1 1 0; }
+.split .star { background: var(--elder); } .split .tentacle { background: var(--tentacle); } .split .other { background: var(--white); }
+
+/* ---------- Selected player (gaps shrink on short phones) ---------- */
+.player-name { text-align: center; font-size: 38px; line-height: 1.15; margin: clamp(6px, calc(12vh - 64px), 34px) 0 6px; overflow-wrap: anywhere; }
+.player-name.long { font-size: 24px; }
+.player-bar { display: flex; align-items: center; gap: 10px; width: 78%; margin: 0 auto; }
+.player-bar .split { flex: 1; }
+.player-bar .count { color: var(--muted); font-size: 15px; }
+.counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: clamp(6px, calc(6vh - 31px), 22px); }
+.counter { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.counter .pct { font-family: var(--font-num); font-size: 34px; line-height: 1; }
+.counter .n { font-size: 15px; color: var(--muted); }
+.counter .tap { --s: var(--token); margin-top: clamp(4px, 1.4vh, 12px); touch-action: manipulation; }   /* no double-tap zoom */
+
+.undo { align-self: center; margin-top: clamp(26px, 4.2vh, 36px); }
+.undo:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Sequenza ---------- */
+.history { position: relative; margin-top: auto; padding-top: clamp(4px, calc(10vh - 50px), 30px); margin-bottom: 38px; }
+.history h2 { font: 500 13px var(--font-body); color: var(--muted); font-variant: small-caps; letter-spacing: .06em; margin-bottom: 6px; }
+.strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-height: 48px; }
+.strip div { flex: none; width: 30px; text-align: center; }
+.strip div:first-child { margin-left: auto; }   /* few tokens: push them to the right */
+.strip .token { --s: 30px; display: block; }
+.strip small { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.strip small.me { color: var(--yellow); font-weight: 700; }
+
+/* ---------- Toast: floats above the strip, never catches taps ---------- */
+.toast {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; pointer-events: none;
+  width: max-content; max-width: 100%; padding: 4px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--night-2); font-size: 15px; text-align: center; overflow-wrap: anywhere;
+  opacity: 0; transition: opacity .2s ease;
+}
+.toast.show { opacity: 1; }
+
+/* ---------- Player tabs ---------- */
+.tabs { position: relative; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); background: #0a1015; }
+.tabs button { border: 0; background: #0a1015; color: var(--muted); font: 400 24px/1 var(--font-title); cursor: pointer; }
+.tab { position: relative; display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 6px; }
+.tab span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }   /* max 2 lines */
+.tab.long { font-size: 17px; }   /* long names don't fit at 24px */
+.tabs button[aria-pressed="true"] { color: var(--yellow); font-weight: 700; background: #121c23; }
+.tab[aria-pressed="true"]::before { content: ""; position: absolute; left: 25%; right: 25%; top: -5px; height: 5px; background: var(--yellow); border-radius: 3px 3px 0 0; }
+
+/* "+X" dropdown: opens upwards from the last tab */
+.more { position: absolute; right: 8px; bottom: calc(100% + 8px); z-index: 2; width: min(260px, 80vw);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #0a1015; box-shadow: 0 10px 30px #000c; }
+.more[hidden] { display: none; }
+.more button { display: block; width: 100%; min-height: 52px; padding: 10px 16px; text-align: left; font-size: 20px; overflow-wrap: anywhere; }
+.more button + button { border-top: 1px solid var(--line); }
+
+/* ---------- Short screens, portrait: tighten everything so it still fits ---------- */
+@media (max-height: 640px) and (orientation: portrait) {
+  .topbar { padding-block: 0; }
+  .card { padding: 4px 12px 8px; }
+  .card .mini { margin: 0 0 4px; }
+  .dots button { padding-block: 5px; }
+  .player-name { font-size: 28px; margin-bottom: 0; }
+  .counters { margin-top: 4px; }
+  .counter .pct { font-size: 28px; }
+  .counter .n { font-size: 14px; line-height: 1.2; }
+  .undo { margin-top: 18px; padding-block: 5px; }
+  .history { margin-bottom: 24px; }
+  .history h2 { margin-bottom: 0; }
+  .tab { height: 54px; }
+}
+
+/* ---------- Phone on its side: stats and Sequenza left, player and tokens right ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .screen { max-width: 960px; --token: clamp(56px, 18vh, 75px); }
+  .topbar { padding-block: 0; }
+  .topbar button { height: 40px; padding-block: 8px; }
+  .content { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+  .general { grid-area: 1 / 1; }
+  .history { grid-area: 2 / 1 / 4 / 2; padding-top: 0; margin-bottom: 30px; }
+  .player { grid-area: 1 / 2 / 3 / 3; }
+  .undo { grid-area: 3 / 2; justify-self: center; margin: 12px 0 8px; padding-block: 5px; }
+  .player-name { font-size: 26px; margin: 0; }
+  .counters { margin-top: 2px; }
+  .counter .pct { font-size: 26px; }
+  .counter .n { font-size: 14px; line-height: 1.2; }
+  .counter .tap { margin-top: 2px; }
+  .toast { top: auto; bottom: 100%; }
+  .tab { height: 48px; }
+  .more button { min-height: 44px; }
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <filter id="f-clouds" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".0035 .009" numOctaves="5" seed="11"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .32  0 0 0 0 .45  0 0 0 0 .52  0 0 0 1.1 -.48"/>
+    </filter>
+    <radialGradient id="g-glow" cx="68%" cy="34%" r="30%">
+      <stop offset="0" stop-color="#7fa6b4" stop-opacity=".22"/><stop offset="1" stop-color="#7fa6b4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05080b" stop-opacity=".0"/><stop offset=".35" stop-color="#05080b"/>
+    </linearGradient>
+  </defs>
+  <!-- storm clouds -->
+  <rect width="1600" height="1000" filter="url(#f-clouds)" opacity=".55"/>
+  <rect width="1600" height="1000" fill="url(#g-glow)"/>
+  <!-- distant shape in the sky: a single faint, blurred tendril coiling out of the clouds (original, abstract) -->
+  <g opacity=".045" fill="none" stroke="#a9c3cc" stroke-linecap="round" style="filter: blur(2px)">
+    <path d="M1130 300 C1150 380 1100 430 1060 410 C1030 395 1045 360 1070 370" stroke-width="16"/>
+    <path d="M1150 300 C1200 360 1260 360 1270 320 C1278 290 1250 280 1240 300" stroke-width="13"/>
+    <path d="M1140 300 C1140 420 1180 470 1160 540" stroke-width="12"/>
+  </g>
+  <!-- treeline + rooftops silhouette, very low contrast -->
+  <g fill="#060a0d" opacity=".9">
+    <path d="M0 1000 V760
+      l40-90 l12 40 l20-110 l18 80 l14-30 l26 110 l30-40 l22 60
+      l40-150 l14 70 l22-40 l18 90 l20-20 l30 80
+      h60 v-40 l50-40 l50 40 v40 h40 v-60 l40-30 l40 30 v60
+      h30 l10-140 l6-50 l6 50 l10 140 h40 v-50 l60-46 l60 46 v50
+      l40-60 l18 40 l30-160 l20 120 l16-40 l26 90 l30-50 l20 70
+      h80 l30-120 l20 80 l30-60 l24 90 l40-40 l20 50
+      l50-130 l20 90 l30-50 l30 110 l40-30 l40 60 l30-140 l30 120 l30-30 l30 50
+      V1000 Z"/>
+  </g>
+  <rect y="700" width="1600" height="300" fill="url(#g-ground)"/>
+</svg>
