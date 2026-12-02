@@ -1,8 +1,8 @@
 // Token screen: the draws are the only data; after every change render() recomputes everything from them.
 import { $, make, makeEditable } from "./dom.js";
-import { back } from "./router.js";
+import { go, back } from "./router.js";
 import { MAX_TITLE } from "./screens.js";
-import { findGame, findScenario, renameScenario, saveGame, save, isSaved, onSave } from "./store.js";
+import { findGame, findScenario, renameScenario, saveGame, playerStats, save, isSaved, onSave } from "./store.js";
 import { TOKENS, tally, percent, initial } from "./stats.js";
 
 const SYMBOL = { star: "tok-elder", tentacle: "tok-tentacle", other: "tok-other" };
@@ -25,6 +25,9 @@ function fillBar(bar, counts) {
   }));
 }
 
+// Selected player per scenario, so it survives a visit to the menu
+const selected = new Map();
+
 export function tokenScreen(root, gameId, scenarioId) {
   const game = findGame(gameId);
   const scenario = findScenario(game, scenarioId);
@@ -32,7 +35,9 @@ export function tokenScreen(root, gameId, scenarioId) {
   const isCampaign = game.type === "campaign";
   const findPlayer = id => game.players.find(p => p.id === id);
   const players = scenario.activePlayerIds.map(findPlayer);
-  let selectedId = players[0].id;
+  const remembered = selected.get(scenario.id);
+  let selectedId = scenario.activePlayerIds.includes(remembered) ? remembered : players[0].id;
+  const statsOn = playerStats();   // off: the scenario's stats take the player's place
   root.append($("token-template").content.cloneNode(true));
 
   // Listeners on the whole document must go away with the screen
@@ -42,7 +47,8 @@ export function tokenScreen(root, gameId, scenarioId) {
   // ---------- Built once ----------
 
   function buildHeader() {
-    $("back").addEventListener("click", back);
+    $("back").addEventListener("click", () => back());
+    $("menu").addEventListener("click", () => go(`menu/${game.id}/${scenario.id}`));
     const name = makeEditable({
       className: "scenario-name", value: scenario.name, max: MAX_TITLE, label: "Nome dello scenario",
       onChange: text => renameScenario(game, scenario, text),
@@ -52,15 +58,17 @@ export function tokenScreen(root, gameId, scenarioId) {
   }
 
   // Cards to swipe. Each one knows how to get its own draws.
-  const cards = [{ label: "Scenario", draws: () => scenario.draws }];
+  const cards = [];
+  if (statsOn) cards.push({ label: "Scenario", draws: () => scenario.draws });   // no graph is shown twice
   if (isCampaign) cards.push({ label: "Campagna", draws: () => game.scenarios.flatMap(s => s.draws) });
 
   function buildCards() {
+    if (!cards.length) $("general").remove();
     for (const card of cards) {
       card.node = make("div", "card");
       $("cards").append(card.node);
     }
-    if (cards.length < 2) return;   // standalone: nothing to swipe, no dots
+    if (cards.length < 2) return;   // nothing to swipe, no dots
 
     const box = $("cards");
     const step = () => cards[1].node.offsetLeft - cards[0].node.offsetLeft;
@@ -98,6 +106,7 @@ export function tokenScreen(root, gameId, scenarioId) {
     button.append(make("span", "", player.name));
     button.addEventListener("click", () => {
       selectedId = player.id;
+      selected.set(scenario.id, player.id);
       showMore(false);
       render();
     });
@@ -152,8 +161,8 @@ export function tokenScreen(root, gameId, scenarioId) {
   }
 
   function renderPlayer() {
-    const { name } = findPlayer(selectedId);
-    const counts = tally(scenario.draws.filter(d => d.playerId === selectedId));
+    const name = statsOn ? findPlayer(selectedId).name : "Scenario";
+    const counts = tally(statsOn ? scenario.draws.filter(d => d.playerId === selectedId) : scenario.draws);
     $("player-name").textContent = name;
     $("player-name").classList.toggle("long", name.length > LONG_TITLE);
     $("player-total").textContent = `(${counts.total})`;
@@ -193,6 +202,7 @@ export function tokenScreen(root, gameId, scenarioId) {
 
   function addDraw(token) {
     scenario.draws.push({ playerId: selectedId, token, at: new Date().toISOString() });
+    scenario.endedAt = null;   // an ended scenario goes on
     saveGame(game);
     hideToast();   // the old message is no longer about the last token
     render();
@@ -222,6 +232,7 @@ export function tokenScreen(root, gameId, scenarioId) {
 
   // ---------- Start ----------
 
+  $("player").classList.toggle("scenario-stats", !statsOn);
   buildHeader();
   buildCards();
   buildTabs();
@@ -234,7 +245,7 @@ export function tokenScreen(root, gameId, scenarioId) {
   render();
 
   return {
-    guarded: true,   // warn before leaving if the last save failed
+    guardSteps: 1,   // warn before leaving if the last save failed
     leave() {
       clearTimeout(toastTimer);
       stopListening();

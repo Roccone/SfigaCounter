@@ -90,7 +90,7 @@ don't change with the tab. The top then shows only the campaign stats
 
 - Home
 - Player stats on / off (default on)
-- Change players (back returns to the menu)
+- Change players (× / − / + and "Nuovo giocatore"; back returns to the menu)
 - Restart scenario (Yes/No confirmation; deletes that scenario's draws)
 - End scenario (→ campaign screen, or Home if standalone; can be continued)
 

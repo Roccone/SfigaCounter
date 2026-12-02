@@ -93,6 +93,43 @@ export function saveGame(game) {
   return save();
 }
 
+// Ended scenarios can still be continued: the next draw clears endedAt
+export function endScenario(game, scenario) {
+  scenario.endedAt = now();
+  saveGame(game);
+}
+
+// Deletes all the draws of the scenario
+export function restartScenario(game, scenario) {
+  scenario.draws = [];
+  scenario.endedAt = null;
+  saveGame(game);
+}
+
+// A player who is new to the whole game, playing this scenario
+export function addPlayer(game, scenario) {
+  let n = game.players.length + 1;
+  while (game.players.some(p => p.name === `Giocatore ${n}`)) n++;
+  const player = { id: newId("p"), name: `Giocatore ${n}` };
+  game.players.push(player);
+  setPlaying(game, scenario, player.id, true);
+}
+
+// Put a player in the scenario or take them out. Their draws stay in any case.
+export function setPlaying(game, scenario, playerId, playing) {
+  // Filtering game.players keeps everybody in the same order
+  scenario.activePlayerIds = game.players.map(p => p.id)
+    .filter(id => id === playerId ? playing : scenario.activePlayerIds.includes(id));
+  saveGame(game);
+}
+
+// Player stats on the token screen: one setting for the whole app, on by default
+export const playerStats = () => data.playerStats !== false;
+export function setPlayerStats(on) {
+  data.playerStats = on;
+  save();
+}
+
 export function renameScenario(game, scenario, name) {
   scenario.name = name;
   if (game.type === "standalone") game.title = name;   // a standalone has one name only

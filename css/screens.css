@@ -53,6 +53,18 @@ button:disabled { opacity: .4; cursor: default; }
 .pill input { margin: 4px 12px; text-align: center; }
 .title-input { padding: 12px 14px; font-size: 20px; text-align: center; }
 
+/* Cambia giocatori: × at the right of each name */
+.pill-row { position: relative; }
+.pill-row .pill { padding-inline: 40px; }
+.remove { position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; }
+
+/* Menu: restart and end are last and apart */
+.menu-last { margin-top: auto; padding-top: 24px; }
+.switch { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.switch::after { content: ""; flex: none; width: 46px; height: 26px; border-radius: 13px; border: 1px solid #FAFAFA99;
+  background: radial-gradient(circle at 12px 12px, var(--muted) 8px, transparent 9px); }
+.switch[aria-checked="true"]::after { border-color: var(--yellow); background: radial-gradient(circle at 32px 12px, var(--yellow) 8px, transparent 9px); }
+
 /* Game type: back to the standalone just left, at the bottom of the page */
 .text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: auto; padding: 0 16px;
   border: 0; background: none; color: var(--white); font: 400 18px/1 var(--font-body); cursor: pointer; }

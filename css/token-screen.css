@@ -53,6 +53,12 @@ body:has(.screen) { overscroll-behavior: none; overflow: hidden; }   /* no pull-
 .counter .n { font-size: 15px; color: var(--muted); }
 .counter .tap { --s: var(--token); margin-top: clamp(4px, 1.4vh, 12px); touch-action: manipulation; }   /* no double-tap zoom */
 
+/* Player stats off: scenario stats instead, bigger */
+.scenario-stats .player-bar { width: 100%; }
+.scenario-stats .split { height: 10px; border-radius: 5px; }
+.scenario-stats .counter .pct { font-size: 46px; }
+.scenario-stats .counter .n, .scenario-stats .player-bar .count { font-size: 18px; }
+
 .undo { align-self: center; margin-top: clamp(26px, 4.2vh, 36px); }
 .undo:disabled { opacity: .4; cursor: default; }
 
@@ -100,6 +106,7 @@ body:has(.screen) { overscroll-behavior: none; overflow: hidden; }   /* no pull-
   .player-name { font-size: 28px; margin-bottom: 0; }
   .counters { margin-top: 4px; }
   .counter .pct { font-size: 28px; }
+  .scenario-stats .counter .pct { font-size: 36px; }
   .counter .n { font-size: 14px; line-height: 1.2; }
   .undo { margin-top: 18px; padding-block: 5px; }
   .history { margin-bottom: 24px; }
@@ -120,6 +127,7 @@ body:has(.screen) { overscroll-behavior: none; overflow: hidden; }   /* no pull-
   .player-name { font-size: 26px; margin: 0; }
   .counters { margin-top: 2px; }
   .counter .pct { font-size: 26px; }
+  .scenario-stats .counter .pct { font-size: 34px; }
   .counter .n { font-size: 14px; line-height: 1.2; }
   .counter .tap { margin-top: 2px; }
   .toast { top: auto; bottom: 100%; }
