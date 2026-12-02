@@ -9,7 +9,8 @@ Elder Sign (star), Auto-fail (tentacle), Other. Private use by René and Marco.
 - **Stack:** plain HTML + CSS + JavaScript (ES modules). No framework, no build step, no npm.
   GitHub Pages serves the repo root as is. Target browser: Brave on Android (Chromium).
 - **Data:** draws stored as an event log `{ playerId, token, at }` per scenario in `localStorage` (see PLAN.md §3).
-- **Style:** see PLAN.md §6. UI colours only `#FAFAFA` (white) and `#FFBF00` (amber) on dark night tones;
+- **Style:** see PLAN.md §6. UI colours only `#FAFAFA` (white) and `#FFBF00` (amber) on dark night tones
+  (one exception: the gold End scenario button);
   shared variables and components live in `css/theme.css`. `docs/style-preview.html` is the visual reference.
 - **Tokens:** `assets/tokens.svg` is generated — edit `tools/build-tokens.py`, then run `python3 tools/build-tokens.py`.
   Load the sprite with `loadTokens()` from `js/tokens.js`; use `<svg class="token"><use href="#tok-elder"/></svg>`

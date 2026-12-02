@@ -1,6 +1,6 @@
 # Arkham Sfiga Counter — PLAN
 
-> Planning doc. Status: v1 final (2026-12-01): open questions closed, next phase Setup.
+> Planning doc. Status: v1.1 (2026-12-02): app flow revised with René's Excalidraw board.
 > Source of truth for the idea: Notion page "Arkham sfiga counter" (database "Idee & Progetti").
 
 ## 1. Goal and scope
@@ -10,8 +10,8 @@
 **In scope**
 - Counting draws in three groups: Elder Sign (star), Auto-fail (tentacle), Other.
 - Campaigns (many scenarios, played over many evenings) and standalone scenarios.
-- 1 to 8 players, default 2 (René, Marco).
-- Live stats while playing, and stats for past sessions afterwards.
+- 1 to 6 players, default 2 (René, Marco).
+- Live stats while playing (the statistics screen for past sessions is in Later).
 - Everything saved automatically on the phone; backup via export/import file.
 
 **Out of scope**
@@ -24,29 +24,38 @@
 ## 2. MVP and "Later" list
 
 ### MVP (first version)
-1. **Home:** New game, Continue, Export all, Import all.
-2. **New game:** Campaign or Standalone.
-3. **Players:** number with − / + (min 1, max 8, default 2); list of name pills below (default "René", "Marco", then "Giocatore 3, 4…"); tap a pill to edit (max 40 chars, max 2 lines; pills full width up to 400 px).
-4. **Campaign screen:** editable title (default "Campagna 1", max 60 chars), "Nuovo scenario" button, list of scenarios (names "Scenario 1, 2…", editable the same way as the campaign title).
-5. **Token screen** (top to bottom):
-   - Totals: in a campaign, scenario card on the left, campaign card on the right; each shows the total in brackets, the % per token type and a thin stacked bar.
+1. **Home:** New game, Continue, Export all, Import all. The only screen without a back arrow.
+2. **Players** (after New game): number with − / + (min 1, max 6, default 2); scrollable list of name pills below (default "René", "Marco", then "Giocatore 3, 4, 5, 6"); tap a pill to edit (max 40 chars, max 2 lines; pills full width up to 400 px). "Continua" button.
+3. **New game type:** Campaign or Standalone. Standalone goes straight to the token screen.
+4. **New campaign:** editable title (default "Campagna 1", max 60 chars) and "Crea campagna", which creates "Scenario 1" automatically and opens the token screen.
+   - Back without changing the title: nothing is created.
+   - Back after changing the title: the campaign is saved with no scenarios and appears in Continue.
+5. **Campaign page:** title, "Nuovo scenario" button, scrollable list of scenarios; tapping one reopens its token screen. Campaign title and scenario names are editable (default names "Scenario 1, 2…").
+6. **Token screen** (top to bottom):
+   - Header: back arrow, campaign name (campaigns only) and scenario name (tap to edit), save indicator, hamburger menu.
+   - General stats (all players together): total in brackets, % per token type, thin stacked bar. In a campaign, scenario and campaign cards swipe horizontally, with page dots. In a standalone, only the scenario card.
    - Selected player's name (title font), with more space above it.
    - One stacked progress bar below the name (a segment per token type, in the token colors) and the player's total in brackets next to it, e.g. `──── (15)`.
    - Three counters (star, tentacle, other): the **%** is the big number, the absolute count is small below it.
    - The three big tokens are the tap targets (+1), about 75 px, styled as physical tokens (edge, shadow, sheen; they sink when tapped). No separate +1 button.
-   - **Annulla**: secondary button (thin border, slightly rounded, undo icon + "Annulla") below the tokens, with clear space above it. Removes the last tap overall, even if it belonged to another player; a short toast says what was undone (e.g. "Annullato: tentacolo di Marco").
-   - **Draw history strip ("Sequenza"):** all players mixed in draw order, the player's initial under each token (selected player's initial bold yellow). Newest on the right, older ones move left; horizontally scrollable. It sits at the bottom of the free space, with a gap (~38 px) above the tabs so tab taps can't hit it.
-   - Player tabs: up to 4 players, one tab each; with 5+ players, the first 3 tabs + a "+X" tab that opens a vertical dropdown to pick any of the others.
-6. **Menu (hamburger):** End scenario, Statistics, Add player, Home.
-7. **Statistics screen:**
-   - Scope switch: Scenario / Campaign / All time.
-   - On top the overall total; below, each player's % (star / tentacle / other) on their own draws, side by side (not one against the other); then "tot token".
-   - Swipe left/right to move between sessions (previous / next). A session = one scenario played; a replayed scenario is a separate session.
-8. **Continue:** list of campaigns and standalone scenarios, most recent first.
-9. **Navigation:** back arrow top left; leaving a running game shows "Uscire dalla partita? Potrai riprenderla da Continua". Data always autosaves.
-10. **Installable + offline** (PWA), so it opens like an app at the table, even without signal.
+   - **Annulla**: secondary button (thin border, slightly rounded, undo icon + "Annulla") below the tokens, with clear space above it. Removes the last token overall, even if it belonged to another player; a short toast says what was undone (e.g. "Annullato: tentacolo di Marco"). It is the only undo.
+   - **Draw history strip ("Sequenza"):** all players of the scenario mixed, in draw order, the player's initial under each token (selected player's initial bold yellow). Right-aligned; each new token is added on the left, older ones sit to its right. The left always keeps 2–3 tokens of empty space, also when the strip overflows; horizontally scrollable. It sits at the bottom of the free space, with a gap (~38 px) above the tabs so tab taps can't hit it.
+   - Player tabs: up to 4 players, one tab each; with 5–6 players, the first 3 tabs + a "+X" tab that opens a vertical dropdown to pick any of the others.
+   - **Player stats off** (switch in the menu, on by default): the player's stats are replaced by the scenario stats, shown bigger, and don't change with the selected tab. The top then shows only the campaign card, without swipe; in a standalone the top section is removed. No graph is shown twice. The selected tab still decides who gets the next token.
+7. **Menu (hamburger, token screen only):**
+   - Home.
+   - Player stats on/off.
+   - Change players: opens the Players screen; its back arrow returns to the menu.
+   - Restart scenario: after a Yes/No confirmation, deletes all the draws of that scenario.
+   - End scenario: no confirmation. Opens the campaign page (campaign) or Home (standalone). An ended scenario can still be continued.
+   - Restart and End come last, apart from the rest.
+8. **Continue:** the last game, large, on top; below, a scrollable list of campaigns and standalone scenarios, most recent first. Standalone opens the token screen as it was left; campaign opens the campaign page.
+9. **Navigation:** back arrow on every screen except Home; it returns to the previous screen. From the token screen: campaign page (campaign) or Home (standalone). A standalone left for Home with no tokens drawn is not saved. No exit modal, except when saving has failed (see Saving).
+10. **Saving:** automatic after every change. Small indicator at the top of the token screen: "Salvato" (muted), only after the data has been written and read back, or "Non salvato" (amber, warning icon) if saving failed: it retries at the next token and on tap, and leaving the token screen shows a warning.
+11. **Installable + offline** (PWA), so it opens like an app at the table, even without signal.
 
 ### Later
+- Statistics screen, reached from Home. Navigation to be decided. Earlier idea: scope switch Scenario / Campaign / All time, overall total on top, each player's % side by side, swipe between sessions (a session = one scenario played).
 - Selective import (popup to tick campaigns/scenarios; replaces existing ones instead of duplicating). MVP: import everything, same IDs replace existing data.
 - Managing replayed scenarios: see and delete the sessions of a campaign, grouped list of all scenarios.
 - Fully polished gothic theme (MVP: clean dark theme with the right token symbols and colours).
@@ -80,6 +89,7 @@
         {
           "id": "s_…",
           "name": "Scenario 1",
+          "activePlayerIds": ["p_1", "p_2"],
           "endedAt": null,
           "draws": [{ "playerId": "p_1", "token": "star | tentacle | other", "at": "…" }]
         }
@@ -94,22 +104,25 @@
 1. **Planning** — this doc. ✅ Done (2026-12-01).
 2. **Setup** — new repo, CLAUDE.md / PLAN.md / README.md, GitHub Pages live with an empty page, token font loaded and visible.
 3. **Token screen** — with fake data: counters, %, totals, undo + toast, history strip, player tabs (incl. "+X" dropdown).
-4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage; Continue; back + exit modal; menu.
-5. **Statistics** — scope switch, per-player %, tot token, swipe between sessions.
-6. **Backup + PWA** — export/import, install, offline.
-7. **Table test** — a real session with Marco; bugs go to "Da migliorare" in Notion.
+4. **Flow + saving** — home → game type → players → campaign/scenarios → token screen; localStorage and save indicator; Continue; back; menu.
+5. **Backup + PWA** — export/import, install, offline.
+6. **Table test** — a real session with Marco; bugs go to "Da migliorare" in Notion.
 
 ## 5. Flows and screens
 
 ```
-Home ── Nuova partita ──> Campagna | Standalone ──> Giocatori ──┬─> (Campagna) Schermata campagna ──> Nuovo scenario ──> Token
-  │                                                             └─> (Standalone) Token
-  ├── Continua ──> lista (più recente prima) ──> Campagna / Token
+Home ── Nuova partita ──> Giocatori ──> Campagna | Standalone
+  │        Campagna ────> Titolo ──> Crea campagna ──> Token (Scenario 1)
+  │        Standalone ──> Token
+  ├── Continua ──> Standalone ──> Token
+  │            └─> Campagna ──> Pagina campagna ──> Nuovo scenario | scenario esistente ──> Token
   └── Esporta / Importa
-Token ── menu ──> Fine scenario | Statistiche | Aggiungi giocatore | Home
+Token ── menu ──> Home | Statistiche giocatore on/off | Cambia giocatori | Ricomincia scenario | Fine scenario
 ```
 
-- Campaign: the player list stays for every new scenario of that campaign (players can be added later). Standalone: players apply to that scenario only.
+- Players are stored per scenario: continuing one always starts with its own players. A change applies to that scenario from then on.
+- A new scenario in an existing campaign starts with the players of that campaign's most recent scenario.
+- A removed player's draws still count in the scenario and campaign stats, never in another player's. Adding the player back restores them.
 - No "end campaign".
 
 ## 6. Design (style preview v0.3, 2026-12-01)
@@ -117,7 +130,7 @@ Token ── menu ──> Fine scenario | Statistiche | Aggiungi giocatore | Hom
 Reference implementation: `style-preview.html` (mock token screen, clickable).
 
 **Colours**
-- UI uses only **white `#FAFAFA`** and **amber `#FFBF00`** (accents, selected states, ornaments) on dark night tones (`#070b0f`, `#0e161d`, `#16222b`); muted text `#9aa3a8`. No beige in the UI.
+- Except for the End scenario button (see Components), UI uses only **white `#FAFAFA`** and **amber `#FFBF00`** (accents, selected states, ornaments) on dark night tones (`#070b0f`, `#0e161d`, `#16222b`); muted text `#9aa3a8`. No beige in the UI.
 - Token colours, matched to the physical tokens: tentacle red `#8E1C21` (disc gradient `#A4282B → #681015`), Elder Sign teal `#548B97` (gradient `#6AA0AA → #3B6B77`). Cream only inside the tokens, as printed.
 
 **Fonts**
@@ -135,6 +148,7 @@ Reference implementation: `style-preview.html` (mock token screen, clickable).
 - Stacked progress bar (star / tentacle / other) for the player and, thinner, in the totals cards.
 - Secondary button: transparent, 1 px light border, 8 px radius, icon + label.
 - Tabs: Arkhamic 24 px, vertically centred in a fixed-height tab; selected = amber + bold, with an amber bar above the tab (outside, half width); unselected = muted, normal weight.
+- End scenario button ("gold card"): background gradient `#F3DC9A → #D9B45A`, night-blue text `#0e161d` in Arkhamic 24 px, double frame (night-blue border, gold outer ring, thin inner line), 8 px radius. The only gold element: an exception to the white + amber rule.
 - Ornaments: amber art nouveau divider, used sparingly.
 
 **General**
@@ -152,7 +166,7 @@ Reference implementation: `style-preview.html` (mock token screen, clickable).
 - Losing data: only on the phone. Mitigation: installable PWA + export. Brave's "forget me when I close this site" setting must stay off for the app.
 
 **Open questions**
-- None. Closed on 2026-12-01 (see Decisions log).
+- None.
 
 ## 9. Decisions log
 
@@ -162,3 +176,6 @@ Reference implementation: `style-preview.html` (mock token screen, clickable).
 - 2026-11-29 — Moved to Later: selective import, management of replayed scenarios, polished theme.
 - 2026-12-01 — Open questions closed: session = one scenario played; history strip shows all players mixed with initials; 5+ players = first 3 tabs + "+X"; default player order René, Marco.
 - 2026-12-01 — Style set (preview v0.3): white + amber UI, token colours from the photos, ArkhamCards token shapes as SVG, Arkhamic/Alegreya/Teutonic fonts, tokens as physical tap targets, % first, single stacked bar with total, Annulla as secondary button, Sequenza newest on the right.
+- 2026-12-02 — Flow revised: Players before game type; max 6 players; new campaign creates Scenario 1 and opens the token screen; swipeable scenario/campaign stats; player stats switch; new menu; players stored per scenario; Sequenza newest on the left; no exit modal, save indicator instead; statistics screen moved to Later (from Home).
+- 2026-12-02 — Back from the token screen goes to campaign page / Home; an empty standalone is not saved; new scenario copies the latest scenario's players; warning on leaving only when "Non salvato".
+- 2026-12-02 — End scenario button: gold card style (option C of the preview).

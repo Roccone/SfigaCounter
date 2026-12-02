@@ -1,7 +1,7 @@
-# Arkham Sfiga Counter — Idea & Spec (draft v4)
+# Arkham Sfiga Counter — Idea & Spec (draft v5)
 
-> Status: idea phase complete, not yet planned. Created 2026-11-29, updated 2026-11-29.
-> Next step: planning session (MVP vs later, phases, tech details) before any code.
+> Created 2026-11-29, updated 2026-12-02 (flow revised with the Excalidraw board).
+> Plan, phases and decisions log: see PLAN.md.
 
 ## What it is
 
@@ -13,42 +13,45 @@ composition). Private use: René and his friend Marco.
 
 ## Game types
 
-- **Campaign**: contains several scenarios. The number of players is chosen
-  when the campaign is created and stays the same for every new scenario of
-  that campaign.
-- **Standalone**: a single scenario; players are set just for it.
+- **Campaign**: contains several scenarios.
+- **Standalone**: a single scenario.
+- Players are stored per scenario: continuing one starts with its own players;
+  a new campaign scenario copies those of the campaign's latest scenario.
 - A "game" (partita) = the scenario being played.
 - We sometimes replay a scenario: each play is its own scenario entry, and old
   ones can be viewed and deleted (see Lists).
 
 ## Flow
 
-1. **Home**: New game · Continue · Import (· Export)
-2. **New game** → choose **Campaign** or **Standalone**
-3. **Players screen**:
-   - Player count: default 2, "−" button left of the number and "+" right of
-     it; min 1, max 8.
-   - Below the counter, the list of player name pills (see Players).
-   - **Start**
-4. a. **Campaign** → **Campaign screen** (see below) → New scenario →
-      **Token screen**
+1. **Home**: New game · Continue · Import · Export
+2. **New game** → **Players screen**: count with − / + (default 2, min 1,
+   max 6), scrollable list of name pills (see Players), **Continue**
+3. Choose **Campaign** or **Standalone**
+4. a. **Campaign** → editable title → Create campaign → **Token screen**
+      ("Scenario 1" is created automatically). Back without changing the title
+      creates nothing; back after changing it saves an empty campaign.
    b. **Standalone** → **Token screen**
+5. **Continue** → standalone: Token screen as it was left; campaign: Campaign
+   screen
 
-- **Back**: arrow top-left on every screen, goes back one step.
-- Leaving a game in progress asks for confirmation ("Uscire dalla partita?
-  Potrai riprenderla da Continua"). Data is always saved automatically, so no
-  "save?" modal.
+- **Back**: arrow top-left on every screen except Home, to the previous screen.
+  From the Token screen: Campaign screen, or Home if standalone. A standalone
+  with no draws is not saved.
+- No exit modal (only a warning if saving failed): data is saved automatically after every change. A small
+  "Salvato" / "Non salvato" indicator at the top shows whether it worked.
 
 ## Players
 
-- Default list, in order: **René**, **Marco**, then **Giocatore 3, 4, 5…**
-  as the count goes up.
+- Default list, in order: **René**, **Marco**, then **Giocatore 3, 4, 5, 6** as
+  the count goes up.
 - Each name is a **pill**; tapping it enters edit mode.
 - Pill: max 2 lines of text, **max 40 characters**.
 - Pill width: full width on a normal phone, capped at **max 400 px** (about
   half the width on a large/foldable phone or a PC).
 - Font size scales with the device (CSS `clamp()`).
-- Players can be added mid-game from the menu.
+- "Change players" in the menu changes that scenario's players from then on. A
+  removed player's draws still count in the scenario and campaign stats, never
+  in another player's; adding the player back restores them.
 
 ## Campaign screen
 
@@ -56,40 +59,48 @@ composition). Private use: René and his friend Marco.
   edit mode. **Max 60 characters** (official campaign names are short, e.g.
   "The Path to Carcosa"; 60 leaves room for custom names).
 - **New scenario** button.
-- List of the campaign's previous scenarios, each one can be opened or
-  deleted (e.g. a replayed scenario).
-- Back arrow top-left → Home.
+- Scrollable list of the campaign's scenarios; tapping one reopens its counter.
+  Names are editable. (Deleting sessions: Later.)
+- Back arrow top-left → previous screen.
 - No "End campaign": a new campaign is started from Home → New game.
 
 ## Token screen (top to bottom)
 
-1. **Totals** (small) — in a campaign: **scenario total on the left,
-   campaign total on the right** (count + % per token type). Standalone:
-   scenario total only. Total number of tokens drawn in brackets.
+1. **General stats** (small, all players) — in a campaign, **scenario and
+   campaign swipe horizontally**; standalone: scenario only. Total number of
+   tokens drawn in brackets.
 2. **Selected player name** — title of the player whose tab is active.
 3. **Per-type stats for the selected player** — small chart and/or numbers for
    Star, Tentacle, Other (count + %), with token symbols in the real token
    colours, and the player's total tokens in brackets.
-4. **+1 buttons** — one under each indicator. Tapping adds one draw of that
-   type to the selected player.
-5. **Undo** — tertiary button; removes the **last tap overall** (whatever
-   player), with a short message ("Annullato: tentacolo di Marco").
-6. **Player tabs** — one per player, at the bottom.
+4. **Big tokens** — the tap targets; a tap adds one draw of that type to the
+   selected player.
+5. **Undo** ("Annulla", secondary button) — removes the **last token overall**
+   (whatever player), with a short message ("Annullato: tentacolo di Marco").
+6. **Sequence** — draws of all players of the scenario, initial below (selected
+   player's in yellow). Right-aligned, newest on the left, 2–3 tokens of empty
+   space always kept on the left; horizontally scrollable.
+7. **Player tabs** — at the bottom; with 5–6 players, first 3 + "+X".
+
+With player stats off, the scenario stats replace the player's, bigger, and
+don't change with the tab. The top then shows only the campaign stats
+(campaign) or nothing (standalone).
 
 ## Hamburger menu (token screen)
 
-- End scenario
-- Go to home
-- Add players
-- Stats
+- Home
+- Player stats on / off (default on)
+- Change players (back returns to the menu)
+- Restart scenario (Yes/No confirmation; deletes that scenario's draws)
+- End scenario (→ campaign screen, or Home if standalone; can be continued)
 
 ## Lists
 
-- **Continue**: list of campaigns and standalone scenarios, most recent first.
-- Scenarios listed grouped by campaign (standalone ones apart); each scenario
-  can be viewed and deleted (confirmation before deleting).
+- **Continue**: last game large on top, then campaigns and standalone
+  scenarios, most recent first.
+- Viewing and deleting replayed scenarios: Later.
 
-## Stats section
+## Stats section (Later, reached from Home; navigation to be decided)
 
 - Separate screen.
 - Scope filter: scenario, campaign, all time.
@@ -141,14 +152,12 @@ composition). Private use: René and his friend Marco.
   (import all in the MVP, selection later) during planning.
 - With few draws, percentages swing a lot: the total tokens count gives
   context.
-- Up to 8 player tabs with names up to 40 characters: tabs need a short form
-  (see questions).
+- Up to 6 player tabs with names up to 40 characters: tabs need a short form
+  (first 3 + "+X" with 5–6 players).
 
 ## Open questions
 
-- Player tabs: show initials or a truncated name? Scroll horizontally with
-  many players?
-- Scenario names: default "Scenario 1, 2…", editable like the campaign title?
+- See PLAN.md §8.
 
 ## Later (not MVP, to decide)
 
